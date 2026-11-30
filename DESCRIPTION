@@ -9,3 +9,4 @@ Depends: pwr, survexp.fr
 Description: power.ctepd is a set of tools to calculate power and sample size for clinical trilas and epidemiology. 
 License: GPL (>=2)
 LazyLoad: yes
+LazyData: true
