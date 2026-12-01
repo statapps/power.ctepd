@@ -21,17 +21,30 @@ power.fdr.tt = function(n1=NULL, cc.ratio=1, pi0=0.99, fdr=0.05, delta=NULL, pow
   if(is.null(power))
     power = eval(p.body)
   else if (is.null(n1)) {
-    n1 = 10
-    p0 = try(eval(p.body))
-    while(p0 < power | class(p0)=="try-error") {
-      n1 = n1*2
-      p0 = try(eval(p.body))
+    # smallest integer n1 with power >= target. Power is evaluated only at
+    # integers; a failed evaluation (no critical value controls the FDR, which
+    # happens for very small n) counts as not reaching the target.
+    pw = function(n1) {
+      p = try(eval(p.body), silent = TRUE)
+      if (inherits(p, "try-error") || !is.finite(p)) -Inf else p
     }
-    while(p0 > power){
-      n1 = n1-1
-      p0 = eval(p.body)
+    # smallest valid n1: at least 1 control and 1 degree of freedom
+    n.min = 1
+    while (floor(n.min*cc.ratio) < 1 || n.min + floor(n.min*cc.ratio) - 2 < 1)
+      n.min = n.min + 1
+    # double n1 until the target is reached, then bisect on integers
+    n.lo = n.min - 1
+    n.hi = n.min
+    while (pw(n.hi) < power) {
+      n.lo = n.hi
+      n.hi = 2*n.hi
+      if (n.hi > 1e7) stop("power cannot be reached with n1 <= 1e7")
     }
-    n1 = n1+1
+    while (n.hi - n.lo > 1) {
+      n.mid = floor((n.lo + n.hi)/2)
+      if (pw(n.mid) >= power) n.hi = n.mid else n.lo = n.mid
+    }
+    n1 = n.hi
   }
   else if (is.null(delta))
     delta = uniroot(function(delta) eval(p.body) - power, c(0.001, 10), 
