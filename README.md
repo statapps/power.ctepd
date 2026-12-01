@@ -17,7 +17,7 @@ alled in your R. Invoke R and then type
 
 3. Install "power.ctepd" package with R command
 
-  install_github("statapps/ctepd")
+  install_github("statapps/power.ctepd")
 
 
 Version history,
