@@ -38,26 +38,14 @@ rqfun = function(mu=0, sd=1, dist='norm', term=c('1'), pos=2, method='exact',
 print.rqfun = function(x, ...) {
   x.dim = length(x$term)
   pos = x$pos
-  cat('The covriate X has the following', x.dim+1, 'components:\n')
-  cat('    Intercept \n')
-  for (i in 1:x.dim) {
-    if (x$term[i] == '1')
-      cat('    x     ')
-    if (x$term[i] == '-1')
-      cat('    1/x')
-    if (x$term[i] == 'sqrt')
-      cat('    sqrt(x)')
-    if (x$term[i] == '2')
-      cat('    x^2   ')
-    if (x$term[i] == '3')
-      cat('    x^3   ')
-    if (x$term[i] == 'log')
-      cat('    log(x) ')
-    for(j in 1:length(pos)) {
-      if ((1+1) == pos[j]) cat('    *')
-    }
-    cat('\n')
-  }
+  # labels for every term supported by getQs()
+  lab = c('1' = 'x', '-1' = '1/x', '-2' = '1/x^2', '1/sqrt' = '1/sqrt(x)',
+          'sqrt' = 'sqrt(x)', '2' = 'x^2', '3' = 'x^3', 'exp' = 'e^x', 'log' = 'log(x)')
+  x.lab = c('Intercept', ifelse(x$term %in% names(lab), lab[x$term], x$term))
+  # column j of the design matrix is marked when j is in pos
+  mark = ifelse(seq_along(x.lab) %in% pos, '*', '')
+  cat('The covariate X has the following', x.dim+1, 'components:\n')
+  cat(sprintf('    %-10s %s\n', x.lab, mark), sep = '')
   if (x$dist == 'unif') {
     cat('where x has a uniform distribution with a = ', x$a, 'and b = ', x$b, '\n')
   } else {
@@ -68,7 +56,8 @@ print.rqfun = function(x, ...) {
   else
     cat('Simulation ')
   cat('method is used to calculate matrix Q = E(t(X)%*%(X)).\n')
-  cat('Term(s) with * will be used in sample size calculation')
+  cat('Term(s) with * will be used in sample size calculation\n')
+  invisible(x)
 }
 
 #############Plot qunatile regression function curve #####################
