@@ -4,9 +4,11 @@ arcSinCI = function(N, R, alpha = 0.05) {
   px = ifelse(R==N, (R-0.5)/N, p)
   a = asin(sqrt(px))
   b = z/(2*sqrt(N))
-  p1 = sin(a-b)^2
-  p2 = sin(a+b)^2
-  p2 = ifelse(R==N, 1.001, p2) ### useful for forest plot.
+  # keep the angles in [0, pi/2]; outside it sin()^2 folds back and gives
+  # a lower bound above the estimate (e.g. R = 0) or an upper bound below it
+  p1 = sin(pmax(a-b, 0))^2
+  p2 = sin(pmin(a+b, pi/2))^2
+  p2 = ifelse(R==N, 1, p2)
   return(cbind(p, p1, p2))
 }
 
