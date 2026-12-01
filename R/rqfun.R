@@ -38,7 +38,7 @@ rqfun = function(mu=0, sd=1, dist='norm', term=c('1'), pos=2, method='exact',
 print.rqfun = function(x, ...) {
   x.dim = length(x$term)
   pos = x$pos
-  # labels for every term supported by getQs()
+  # labels for every term supported by .getQs()
   lab = c('1' = 'x', '-1' = '1/x', '-2' = '1/x^2', '1/sqrt' = '1/sqrt(x)',
           'sqrt' = 'sqrt(x)', '2' = 'x^2', '3' = 'x^3', 'exp' = 'e^x', 'log' = 'log(x)')
   x.lab = c('Intercept', ifelse(x$term %in% names(lab), lab[x$term], x$term))
@@ -71,7 +71,7 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
   if(is.null(beta))
     beta = rep(1, (x.dim+1))
 
-  Qs = getQs(x, B = B, X.return = TRUE)
+  Qs = .getQs(x, B = B, X.return = TRUE)
   X = Qs$X
   plot(X[, 1], X[, -1]%*%beta, type = 'l', xlab = 'x', ylab = 'g(x)')
   bc = paste(beta[1])
@@ -81,7 +81,7 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
 }
 
 ###########Find the matrix Q by simulation method#######################
-getQs = function(x, B = 100000, X.return=FALSE) {
+.getQs = function(x, B = 100000, X.return=FALSE) {
   # I removed set.seed because it was used in the main program.
   # We do not use set.seed multiple time in the simulation
   #set.seed(seed)
@@ -159,7 +159,7 @@ getQs = function(x, B = 100000, X.return=FALSE) {
   }
 }
 
-getQe = function(x){
+.getQe = function(x){
   # Matrix for polynomial of x
   if (x$dist=="norm"){
     u1 = x$mu
@@ -208,7 +208,7 @@ getQe = function(x){
 ##########################################################################
 # Calculate the asymptotic variance matrix of quantile regression beta hat
 #
-qrV=function(x, sd, tau, dist="Norm",kernel.smooth,bw,subint){
+.qrV=function(x, sd, tau, dist="Norm",kernel.smooth,bw,subint){
   #
   # x       Covariate
   # s       sd of error distribution
@@ -219,12 +219,12 @@ qrV=function(x, sd, tau, dist="Norm",kernel.smooth,bw,subint){
   # uniform or binary x; otherwise fall back to simulation.
   exact.ok = all(x$term %in% c('1', '2', '3')) && x$dist %in% c('norm', 'unif', 'bin')
   if (x$method == 'sim') {
-    Q = getQs(x)
+    Q = .getQs(x)
   } else if (exact.ok) {
-    Q = getQe(x)
+    Q = .getQe(x)
   } else {
     message("Exact Q is not available for these terms/distribution; using simulation (method = 'sim').")
-    Q = getQs(x)
+    Q = .getQs(x)
   }
 
   Q=solve(Q)
@@ -250,13 +250,13 @@ qrV=function(x, sd, tau, dist="Norm",kernel.smooth,bw,subint){
   }
   }
   else if(is.numeric(dist)==TRUE){
-      df2=kerneldens(dist,tau,kernel.smooth,bw)$ftau
+      df2=.kerneldens(dist,tau,kernel.smooth,bw)$ftau
       df2=df2^2
   }
   Var = tau*(1-tau)/df2*Q
   return(Var)
 }
-kerneldens<-function(dist, tau, kernel.smooth=NULL, bw=NULL){
+.kerneldens<-function(dist, tau, kernel.smooth=NULL, bw=NULL){
   n=length(dist)
   m = 100
   pt = (1:m)/(m+1)
@@ -305,7 +305,7 @@ kerneldens<-function(dist, tau, kernel.smooth=NULL, bw=NULL){
 }
 #m = 100
 #rs = rchisq(m, 16)
-#ki = kerneldens(rs, 0.5, kernel.smooth=2)
+#ki = .kerneldens(rs, 0.5, kernel.smooth=2)
 #hist(rs)
 #plot(ki$x, ki$fx, type = 'l')
 #lines(ki$x, dchisq(ki$x, 16))

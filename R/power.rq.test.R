@@ -47,7 +47,7 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
   METHOD = 'Sample size for quantile regression'
   pos = x$pos
   b   = beta[pos]
-  Vq  = qrV(x, sd, tau, dist,kernel.smooth,bw)[pos, pos]
+  Vq  = .qrV(x, sd, tau, dist,kernel.smooth,bw)[pos, pos]
   df  = length(pos)
 
   p   = length(x$term)   # number of covariate terms (excluding intercept)
@@ -124,7 +124,7 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
 #x$method = 'sim'
 #x$term = c('1', '-1')
 #checkX(x)
-#Q = getQs(x)
+#Q = .getQs(x)
 #print(Q)
 #sd=c(2,3)
 #n = samplesize(x, sig.level, power, tau = 0.4, beta=c(3, 5), sd, dist = "Mix", w)
