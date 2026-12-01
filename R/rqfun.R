@@ -125,7 +125,8 @@ getQs = function(x, B = 100000, X.return=FALSE) {
       x.lab[j] = '1/x'
     }
     if (x$term[i] == '1/sqrt') {
-      # how to handle xi = 0?
+      if (min(xi)<=0)
+        stop("Error: There is non-positive value in 1/sqrt term.")
       X[, j] = 1/xi^0.5
       x.lab[j] = '1/sqrt(x)'
     }
@@ -149,6 +150,8 @@ getQs = function(x, B = 100000, X.return=FALSE) {
       x.lab[j] = 'e^x'
     }
     if (x$term[i] == 'log') {
+      if (min(xi)<=0)
+        stop("Error: There is non-positive value in log term.")
       X[, j] = log(xi)
       x.lab[j] = 'log(x)'
     }
@@ -193,15 +196,24 @@ getQe = function(x){
     u5 = (b^6-a^6)/(6*(b-a))
     u6 = (b^7-a^7)/(7*(b-a))
   }
-  else {
-    stop("ERROR: x shall be either normal or uniform distribution.")
+  else if (x$dist=="bin"){
+    # Bernoulli(mu): x^k = x, so E(x^k) = mu for all k >= 1
+    u1 = u2 = u3 = u4 = u5 = u6 = x$mu
   }
+  else {
+    stop("ERROR: x shall be normal, uniform or binary distribution.")
+  }
+
+  # exact Q needs E(x^(i+j)) for i, j <= 3, i.e. moments up to order 6
+  if (!all(x$term %in% c('1', '2', '3')))
+    stop("exact method only supports terms '1', '2', '3' (x, x^2, x^3); use method = 'sim'")
 
   Ex = c(1,u1,u2,u3,u4,u5,u6)
   d=length(x$term)+1
   x.power = matrix(c(0,as.numeric(x$term)), d, d)
   index = x.power+t(x.power)+1
   Q=matrix(Ex[index], d, d)
+  return(Q)
 }
 
 ##########################################################################
@@ -213,18 +225,17 @@ qrV=function(x, sd, tau, dist="Norm",kernel.smooth,bw,subint){
   # s       sd of error distribution
   # dist    distribution of error: Norm, Cauchy or Gamma
   # w       A vector of weights when d="Mix"
-  x.dim = length(x$term)
-
-  if(x.dim == 1)
-    Q=matrix(c(1,x$mu,x$mu,x$mu^2+x$sd^2),nrow = 2,ncol = 2)
-
-
-  if(x.dim > 1) {
-    # use simulation method to find Q
-    if (x$method == 'sim')
-      Q = getQs(x)
-    else # use exact method to find Q
-      Q = getQe(x)
+  # Q = E(t(X)%*%X) for the design (1, terms of x), for any number of terms.
+  # The exact method needs polynomial terms ('1', '2', '3') and a normal,
+  # uniform or binary x; otherwise fall back to simulation.
+  exact.ok = all(x$term %in% c('1', '2', '3')) && x$dist %in% c('norm', 'unif', 'bin')
+  if (x$method == 'sim') {
+    Q = getQs(x)
+  } else if (exact.ok) {
+    Q = getQe(x)
+  } else {
+    message("Exact Q is not available for these terms/distribution; using simulation (method = 'sim').")
+    Q = getQs(x)
   }
 
   Q=solve(Q)
