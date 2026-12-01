@@ -6,6 +6,7 @@ Date: 2018-06-18
 Author: Bingshu E. Chen
 Maintainer: Bingshu E. Chen <bingshu.chen@queensu.ca>
 Depends: pwr, survexp.fr
+Imports: stats, graphics, utils
 Description: power.ctepd is a set of tools to calculate power and sample size for clinical trilas and epidemiology. 
 License: GPL (>=2)
 LazyLoad: yes

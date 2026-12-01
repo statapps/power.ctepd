@@ -12,8 +12,9 @@ power.surv.test=function(n = NULL, sig.level = 0.05, s0 = NULL, s1 = NULL, year 
   a = accrual
   b = followup   # may be lengthened in p.body so the test has exact size sig.level
 
-  # initial output value for person.year and critical value k
+  # initial output value for person.year, person-years per patient and critical value k
   person.year = 0
+  dur = 0
   k = 0
   p.body = quote({
     lambda1 = -log(s1)/year

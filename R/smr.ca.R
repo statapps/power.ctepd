@@ -6,6 +6,9 @@
 # (age cutpoints are in days), so rates are converted to annual hazards
 # by multiplying by 365.25. Row 1 of the table is age 0.
 #
+# survexp.ca is lazy-loaded package data, used as the default ratetable
+utils::globalVariables("survexp.ca")
+
 smr.ca = function(time, event, age, sex, ratetable = survexp.ca, alpha = 0.05) {
   n = length(age)
   max.row = dim(ratetable)[1]
