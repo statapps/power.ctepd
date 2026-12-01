@@ -1,4 +1,10 @@
 exportPattern("^[[:alpha:]]+")
 import(pwr, survexp.fr)
 importFrom("graphics", "plot", "title")
-importFrom("stats", "dcauchy", "dgamma", "dnorm", "dunif", "glm", "pchisq", "poisson", "pnorm", "ppois", "pt", "punif", "qcauchy", "qgamma", "qt", "quantile", "qnorm", "qpois",  "rbinom", "rnorm", "runif", "sd", "uniroot")
+importFrom("utils", "globalVariables")
+importFrom("stats", "dbinom", "dcauchy", "dgamma", "dnorm", "dunif", "glm", "offset",
+           "pbinom", "pchisq", "pf", "pnorm", "poisson", "ppois", "pt", "punif",
+           "qcauchy", "qchisq", "qf", "qgamma", "qnorm", "qpois", "qt", "quantile",
+           "rbinom", "rnorm", "runif", "sd", "uniroot")
+S3method(print, rqfun)
+S3method(plot, rqfun)

@@ -17,10 +17,10 @@ power.surv.test(n = NULL, sig.level = 0.05, s0 = NULL, s1 = NULL,
   \item{n}{Number of observations}
   \item{sig.level}{Significance level (Type I error probability)}
   \item{year}{Time point in which survival function is evaluated}
-  \item{s0}{Survival function at yaer = year under H0}
+  \item{s0}{Survival function at year = year under H0 (required, between 0 and 1)}
   \item{s1}{Survival function at yaer = year under H1}
   \item{accrual}{Years of accrual}
-  \item{followup}{Years of followup}
+  \item{followup}{Years of followup (minimum; see Value)}
   \item{power}{Power of test (1 minus Type II error probability)}
   \item{futile}{Optinal futility analysis, define the percentage of pearson-year for futility analysis. Value shall be between 0 and 1. Default is NULL.
 }
@@ -39,7 +39,8 @@ Notice that the last one has non-NULL default so NULL must be explicitly passed 
 Object of class 'power.htest', a list of the arguments (including the computed one) augmented with 'method' and 'note' elements.
 
   \item{person.year}{Total person-year of followup required for the final analysis}
-  \item{median.dur}{Median duration of followup}
+  \item{pyear.per.pt}{Expected person-years of followup per patient under H0 (accounting for deaths), so that person.year = n * pyear.per.pt}
+  \item{followup}{Years of followup actually used. It can be slightly longer than the input followup, because followup is lengthened until the exact Poisson test has size sig.level}
   \item{crtl.event}{Critical value for number of observed events to reject the null hypothesis H0}
   \item{crtl.survf}{Critical value for observed survival function at year = year to reject the null hypothesis H0}
   \item{futile.pyear}{Person-year for interim futility analysis}

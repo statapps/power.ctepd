@@ -2,44 +2,50 @@
 #
 # Modify the file from SMR in survexp.fr package
 #
-data(survexp.ca)
+# Note: survexp.ca is a 'ratetable' (age x sex x year) of DAILY hazards
+# (age cutpoints are in days), so rates are converted to annual hazards
+# by multiplying by 365.25. Row 1 of the table is age 0.
+#
+# survexp.ca is lazy-loaded package data, used as the default ratetable
+utils::globalVariables("survexp.ca")
 
 smr.ca = function(time, event, age, sex, ratetable = survexp.ca, alpha = 0.05) {
   n = length(age)
-  age = ceiling(age)
-  fu.y = floor(time) # duration of fullow-up, years.
+  max.row = dim(ratetable)[1]
+  # annual hazard for row r (row 1 = age 0); ages beyond the table use the last row
+  haz = function(r, s) ratetable[pmin(r, max.row), s, 1] * 365.25
+
+  age  = floor(age)    # completed years of age at entry
+  fu.y = floor(time)   # duration of follow-up, full years.
   fu.p = time - fu.y   # duration of follow-up, partial year.
   
   # Expected death from population
   E = 0
   can.haz = rep(0, 10)
-  names(can.haz)=0:9
+  names(can.haz) = 0:9
   for(i in 1:n) {
-    #cat('rate = ', survexp.ca[age[i]+1, sex[i], 1], '\n')
-    can.haz = can.haz + survexp.ca[age[i]:(age[i]+9), sex[i], 1]
-    #cat(can.haz, '\n')
+    # annual hazards for ages age[i], ..., age[i]+9 (rows age[i]+1, ..., age[i]+10)
+    can.haz = can.haz + haz((age[i]+1):(age[i]+10), sex[i])
     lambda = 0
-    # total risk, full years
+    # total risk, full years: during year j the subject is age[i]+j-1, i.e. row age[i]+j
     if(fu.y[i]>0) {
       for (j in 1:fu.y[i])
-        lambda = lambda + survexp.ca[age[i]+j, sex[i], 1]      
+        lambda = lambda + haz(age[i]+j, sex[i])
     }
     
-    # total risk, partial years
-    lambda = lambda + (survexp.ca[age[i]+fu.y[i]+1, sex[i], 1])*fu.p[i]
+    # total risk, partial years: age age[i]+fu.y[i], i.e. row age[i]+fu.y[i]+1
+    lambda = lambda + haz(age[i]+fu.y[i]+1, sex[i])*fu.p[i]
     
-    # expected number of death 
-    E = E + (1-exp(-lambda))
-    
-    # A better method shall be:
-    # E = Total death during followup / Number of alive at age[i]
-    #
-    #cat('E  = ', E)
+    # expected number of death (person-years method): sum of cumulative hazards
+    E = E + lambda
   }
   can.haz = can.haz/n
   D = sum(event)
   SMR  = D/E
-  SMR.lo = D/E * (1 - 1/9/D - qnorm(1 - alpha/2)/3/sqrt(D))^3
+  if (D > 0)
+    SMR.lo = D/E * (1 - 1/9/D - qnorm(1 - alpha/2)/3/sqrt(D))^3
+  else
+    SMR.lo = 0
   SMR.up = (D + 1)/E * (1 - 1/9/(D + 1) + qnorm(1 - alpha/2)/3/sqrt(D + 1))^3
   if (E >= 10) {
     chisq = ((abs(D - E) - 0.5)^2)/E

@@ -3,14 +3,18 @@ power.surv.test=function(n = NULL, sig.level = 0.05, s0 = NULL, s1 = NULL, year 
                          power = NULL, tol = .Machine$double.eps^0.25){
   if (sum(sapply(list(n, s1, power), is.null)) != 1) 
     stop("exactly one of 'n', 's1', 'power', must be NULL")
+  if (!is.numeric(s0) || length(s0) != 1 || s0 <= 0 || s0 >= 1)
+    stop("'s0' (survival at year = year under H0) must be given, between 0 and 1")
+  if (!is.null(s1) && (!is.numeric(s1) || s1 <= 0 || s1 >= 1))
+    stop("'s1' must be between 0 and 1")
 
   lambda0 = -log(s0)/year
   a = accrual
-  b = followup
-  dur = a/2+b
+  b = followup   # may be lengthened in p.body so the test has exact size sig.level
 
-  # initial output value for person.year and critical value k
+  # initial output value for person.year, person-years per patient and critical value k
   person.year = 0
+  dur = 0
   k = 0
   p.body = quote({
     lambda1 = -log(s1)/year
@@ -29,6 +33,7 @@ power.surv.test=function(n = NULL, sig.level = 0.05, s0 = NULL, s1 = NULL, year 
       alpha =  ppois(k, person.year*lambda0)
     }
     sig.level = alpha
+    # b is now the followup that gives exact size sig.level
 
     # lambda*t = n*person.year1*lambda1  
     # get power
@@ -54,8 +59,9 @@ power.surv.test=function(n = NULL, sig.level = 0.05, s0 = NULL, s1 = NULL, year 
   NOTE = 'Based on the assumption of Poisson Process'
   METHOD = 'One sample test for survival distribution'
 
-  fit = structure(list(n = n, s0 = s0, s1 = s1, person.year = person.year, median.dur=dur,
-     crtl.event = k, crtl.survf = crtl.survf, sig.level = sig.level, 
+  # dur: expected person-years per patient under H0; b: adjusted followup
+  fit = structure(list(n = n, s0 = s0, s1 = s1, person.year = person.year, pyear.per.pt = dur,
+     followup = b, crtl.event = k, crtl.survf = crtl.survf, sig.level = sig.level, 
      power = power, alternative = alternative, 
      note = NOTE, method = METHOD), class = "power.htest")
 
@@ -73,8 +79,8 @@ power.surv.test=function(n = NULL, sig.level = 0.05, s0 = NULL, s1 = NULL, year 
     }
     futile.prob = alpha1
 
-    fit = structure(list(n = n, s0 = s0, s1 = s1, person.year = person.year, median.dur = dur,
-    crtl.event = k, crtl.survf = crtl.survf, sig.level = sig.level, power = power, 
+    fit = structure(list(n = n, s0 = s0, s1 = s1, person.year = person.year, pyear.per.pt = dur,
+    followup = b, crtl.event = k, crtl.survf = crtl.survf, sig.level = sig.level, power = power, 
     futile.pyear = futile.py, futile.event = futile.event, futile.prob = futile.prob, 
     alternative = alternative, note = NOTE, method = METHOD), class = "power.htest")
   }

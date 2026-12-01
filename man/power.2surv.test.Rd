@@ -23,7 +23,7 @@ power.2surv.test(n = NULL, sig.level = 0.05, hr = NULL, s0 = 0.7,
   \item{sig.level}{Significance level (Type I error probability)}
   \item{power}{Power of test (1 minus Type II error probability)}
   \item{ct.ratio}{Control / treatment ratio, default is 1}
-  \item{ia.adj}{Ajdusted for interim analysis, default is 1 (no adjustment), ia.adj must > or = 1}
+  \item{ia.adj}{Inflation factor to adjust for interim analyses (e.g. from a group sequential design), default is 1 (no adjustment), ia.adj must > or = 1. The number of events, and hence the sample size, is multiplied by ia.adj.}
   \item{alternative}{Alternative, either two-sided or one-sided, default is two-sided}
   \item{tol}{tol for uniroot function}
 }

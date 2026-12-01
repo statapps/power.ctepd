@@ -47,36 +47,33 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
   METHOD = 'Sample size for quantile regression'
   pos = x$pos
   b   = beta[pos]
-  Vq  = qrV(x, sd, tau, dist,kernel.smooth,bw)[pos, pos]
+  Vq  = .qrV(x, sd, tau, dist,kernel.smooth,bw)[pos, pos]
   df  = length(pos)
 
+  p   = length(x$term)   # number of covariate terms (excluding intercept)
+
   if (df == 1) {
-    if(is.null(n)) {
-        p.body = quote({
-          1-pt(qt(1-sig.level/tside,n-2), ncp = b/(sqrt(Vq/n)), df=n-2)
-        })
-        n = uniroot(function(n) eval(p.body) - power, c(3,1e+06))$root
-      }
-    } else if (is.null(power)) {
-      if (n-2==0)
-        stop("Sample size has to be greater than 2.")
-      else
-        power = 1-pt(qt(1-sig.level/tside,n-2), ncp = b/(sqrt(Vq/n)), df=n-2)
-    }
-
-
-  if(df > 1) {
-    lambda = t(b)%*%solve(Vq)%*%b
+    # t-test for a single coefficient
+    p.body = quote({
+      1-pt(qt(1-sig.level/tside,n-2), ncp = b/(sqrt(Vq/n)), df=n-2)
+    })
+    n.min = 3
+  } else {
+    # Wald (F) test for several coefficients
+    lambda = as.numeric(t(b)%*%solve(Vq)%*%b)
     p.body = quote({
       1-pf(qf(1-sig.level,df1 = df,df2 = n-p-1), ncp = n*lambda, df1=df,df2 = n-p-1)
     })
-    if(is.null(n)) {
-      n = uniroot(function(n) eval(p.body) - power, c(1,1e+06))$root
-    } else if(is.null(power)) {
-      power = eval(p.body)
-    }
+    n.min = p + 2
   }
-  n = ceiling(n)
+
+  if (is.null(n)) {
+    n = uniroot(function(n) eval(p.body) - power, c(n.min,1e+06))$root
+    n = ceiling(n)
+  } else if (n < n.min) {
+    stop("Sample size has to be at least ", n.min, ".")
+  }
+  power = eval(p.body)
 
   structure(list(n = n, beta = beta, pos = pos, sd = sd, sig.level = sig.level,
                  power = power, alternative = alternative, note = NOTE,
@@ -127,7 +124,7 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
 #x$method = 'sim'
 #x$term = c('1', '-1')
 #checkX(x)
-#Q = getQs(x)
+#Q = .getQs(x)
 #print(Q)
 #sd=c(2,3)
 #n = samplesize(x, sig.level, power, tau = 0.4, beta=c(3, 5), sd, dist = "Mix", w)

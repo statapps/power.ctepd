@@ -38,26 +38,14 @@ rqfun = function(mu=0, sd=1, dist='norm', term=c('1'), pos=2, method='exact',
 print.rqfun = function(x, ...) {
   x.dim = length(x$term)
   pos = x$pos
-  cat('The covriate X has the following', x.dim+1, 'components:\n')
-  cat('    Intercept \n')
-  for (i in 1:x.dim) {
-    if (x$term[i] == '1')
-      cat('    x     ')
-    if (x$term[i] == '-1')
-      cat('    1/x')
-    if (x$term[i] == 'sqrt')
-      cat('    sqrt(x)')
-    if (x$term[i] == '2')
-      cat('    x^2   ')
-    if (x$term[i] == '3')
-      cat('    x^3   ')
-    if (x$term[i] == 'log')
-      cat('    log(x) ')
-    for(j in 1:length(pos)) {
-      if ((1+1) == pos[j]) cat('    *')
-    }
-    cat('\n')
-  }
+  # labels for every term supported by .getQs()
+  lab = c('1' = 'x', '-1' = '1/x', '-2' = '1/x^2', '1/sqrt' = '1/sqrt(x)',
+          'sqrt' = 'sqrt(x)', '2' = 'x^2', '3' = 'x^3', 'exp' = 'e^x', 'log' = 'log(x)')
+  x.lab = c('Intercept', ifelse(x$term %in% names(lab), lab[x$term], x$term))
+  # column j of the design matrix is marked when j is in pos
+  mark = ifelse(seq_along(x.lab) %in% pos, '*', '')
+  cat('The covariate X has the following', x.dim+1, 'components:\n')
+  cat(sprintf('    %-10s %s\n', x.lab, mark), sep = '')
   if (x$dist == 'unif') {
     cat('where x has a uniform distribution with a = ', x$a, 'and b = ', x$b, '\n')
   } else {
@@ -68,7 +56,8 @@ print.rqfun = function(x, ...) {
   else
     cat('Simulation ')
   cat('method is used to calculate matrix Q = E(t(X)%*%(X)).\n')
-  cat('Term(s) with * will be used in sample size calculation')
+  cat('Term(s) with * will be used in sample size calculation\n')
+  invisible(x)
 }
 
 #############Plot qunatile regression function curve #####################
@@ -82,7 +71,7 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
   if(is.null(beta))
     beta = rep(1, (x.dim+1))
 
-  Qs = getQs(x, B = B, X.return = TRUE)
+  Qs = .getQs(x, B = B, X.return = TRUE)
   X = Qs$X
   plot(X[, 1], X[, -1]%*%beta, type = 'l', xlab = 'x', ylab = 'g(x)')
   bc = paste(beta[1])
@@ -92,7 +81,7 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
 }
 
 ###########Find the matrix Q by simulation method#######################
-getQs = function(x, B = 100000, X.return=FALSE) {
+.getQs = function(x, B = 100000, X.return=FALSE) {
   # I removed set.seed because it was used in the main program.
   # We do not use set.seed multiple time in the simulation
   #set.seed(seed)
@@ -125,7 +114,8 @@ getQs = function(x, B = 100000, X.return=FALSE) {
       x.lab[j] = '1/x'
     }
     if (x$term[i] == '1/sqrt') {
-      # how to handle xi = 0?
+      if (min(xi)<=0)
+        stop("Error: There is non-positive value in 1/sqrt term.")
       X[, j] = 1/xi^0.5
       x.lab[j] = '1/sqrt(x)'
     }
@@ -149,6 +139,8 @@ getQs = function(x, B = 100000, X.return=FALSE) {
       x.lab[j] = 'e^x'
     }
     if (x$term[i] == 'log') {
+      if (min(xi)<=0)
+        stop("Error: There is non-positive value in log term.")
       X[, j] = log(xi)
       x.lab[j] = 'log(x)'
     }
@@ -167,7 +159,7 @@ getQs = function(x, B = 100000, X.return=FALSE) {
   }
 }
 
-getQe = function(x){
+.getQe = function(x){
   # Matrix for polynomial of x
   if (x$dist=="norm"){
     u1 = x$mu
@@ -193,38 +185,46 @@ getQe = function(x){
     u5 = (b^6-a^6)/(6*(b-a))
     u6 = (b^7-a^7)/(7*(b-a))
   }
-  else {
-    stop("ERROR: x shall be either normal or uniform distribution.")
+  else if (x$dist=="bin"){
+    # Bernoulli(mu): x^k = x, so E(x^k) = mu for all k >= 1
+    u1 = u2 = u3 = u4 = u5 = u6 = x$mu
   }
+  else {
+    stop("ERROR: x shall be normal, uniform or binary distribution.")
+  }
+
+  # exact Q needs E(x^(i+j)) for i, j <= 3, i.e. moments up to order 6
+  if (!all(x$term %in% c('1', '2', '3')))
+    stop("exact method only supports terms '1', '2', '3' (x, x^2, x^3); use method = 'sim'")
 
   Ex = c(1,u1,u2,u3,u4,u5,u6)
   d=length(x$term)+1
   x.power = matrix(c(0,as.numeric(x$term)), d, d)
   index = x.power+t(x.power)+1
   Q=matrix(Ex[index], d, d)
+  return(Q)
 }
 
 ##########################################################################
 # Calculate the asymptotic variance matrix of quantile regression beta hat
 #
-qrV=function(x, sd, tau, dist="Norm",kernel.smooth,bw,subint){
+.qrV=function(x, sd, tau, dist="Norm",kernel.smooth,bw,subint){
   #
   # x       Covariate
   # s       sd of error distribution
   # dist    distribution of error: Norm, Cauchy or Gamma
   # w       A vector of weights when d="Mix"
-  x.dim = length(x$term)
-
-  if(x.dim == 1)
-    Q=matrix(c(1,x$mu,x$mu,x$mu^2+x$sd^2),nrow = 2,ncol = 2)
-
-
-  if(x.dim > 1) {
-    # use simulation method to find Q
-    if (x$method == 'sim')
-      Q = getQs(x)
-    else # use exact method to find Q
-      Q = getQe(x)
+  # Q = E(t(X)%*%X) for the design (1, terms of x), for any number of terms.
+  # The exact method needs polynomial terms ('1', '2', '3') and a normal,
+  # uniform or binary x; otherwise fall back to simulation.
+  exact.ok = all(x$term %in% c('1', '2', '3')) && x$dist %in% c('norm', 'unif', 'bin')
+  if (x$method == 'sim') {
+    Q = .getQs(x)
+  } else if (exact.ok) {
+    Q = .getQe(x)
+  } else {
+    message("Exact Q is not available for these terms/distribution; using simulation (method = 'sim').")
+    Q = .getQs(x)
   }
 
   Q=solve(Q)
@@ -250,13 +250,13 @@ qrV=function(x, sd, tau, dist="Norm",kernel.smooth,bw,subint){
   }
   }
   else if(is.numeric(dist)==TRUE){
-      df2=kerneldens(dist,tau,kernel.smooth,bw)$ftau
+      df2=.kerneldens(dist,tau,kernel.smooth,bw)$ftau
       df2=df2^2
   }
   Var = tau*(1-tau)/df2*Q
   return(Var)
 }
-kerneldens<-function(dist, tau, kernel.smooth=NULL, bw=NULL){
+.kerneldens<-function(dist, tau, kernel.smooth=NULL, bw=NULL){
   n=length(dist)
   m = 100
   pt = (1:m)/(m+1)
@@ -270,8 +270,8 @@ kerneldens<-function(dist, tau, kernel.smooth=NULL, bw=NULL){
   K0=function(x) pnorm(x)
   k1=function(x) dunif(x,-1/2,1/2) #also dunif(x+1/2)
   k2=function(x) (fplus(x+1)-2*fplus(x)+fplus(x-1))
-  k3=function(x) ((fplus(x+3/2))^2-3*(fplus(x+1/2))^2+3*(fplus(x-1/2))^2+(fplus(x-3/2))^2)/2
-  k4=function(x) ((fplus(x+2))^3-4*(fplus(x+1))^3+6*(fplus(x))^34*(fplus(x-1))^3+(fplus(x-2))^3)/6
+  k3=function(x) ((fplus(x+3/2))^2-3*(fplus(x+1/2))^2+3*(fplus(x-1/2))^2-(fplus(x-3/2))^2)/2
+  k4=function(x) ((fplus(x+2))^3-4*(fplus(x+1))^3+6*(fplus(x))^3-4*(fplus(x-1))^3+(fplus(x-2))^3)/6
   K1=function(x) punif(x,-1/2,1/2) #also punif(x+1/2)
   K2=function(x) ((fplus(x+1))^2-2*(fplus(x))^2+(fplus(x-1))^2)/2
   K3=function(x) ((fplus(x+3/2))^3-3*(fplus(x+1/2))^3+3*(fplus(x-1/2))^3-(fplus(x-3/2))^3)/6
@@ -282,8 +282,7 @@ kerneldens<-function(dist, tau, kernel.smooth=NULL, bw=NULL){
     fsmooth=k0(z/bw)%*%rep(1,n)/(bw*n)
     Fsmooth=K0(z/bw)%*%rep(1,n)/n
   }
-
-  if (kernel.smooth==1){
+  else if (kernel.smooth==1){
     fsmooth=k1(z/bw)%*%rep(1,n)/(bw*n)
     Fsmooth=K1(z/bw)%*%rep(1,n)/n
   }
@@ -299,13 +298,14 @@ kerneldens<-function(dist, tau, kernel.smooth=NULL, bw=NULL){
     fsmooth=k4(z/bw)%*%rep(1,n)/(bw*n)
     Fsmooth=K4(z/bw)%*%rep(1,n)/n
   }
+  else stop("kernel.smooth must be NULL (normal kernel) or one of 1, 2, 3, 4.")
   ftau = fsmooth[sum(Fsmooth <= tau)]
   kerinfo=list(x = x, fx = fsmooth, Fx=Fsmooth, ftau = ftau)
   return(kerinfo)
 }
 #m = 100
 #rs = rchisq(m, 16)
-#ki = kerneldens(rs, 0.5, kernel.smooth=2)
+#ki = .kerneldens(rs, 0.5, kernel.smooth=2)
 #hist(rs)
 #plot(ki$x, ki$fx, type = 'l')
 #lines(ki$x, dchisq(ki$x, 16))

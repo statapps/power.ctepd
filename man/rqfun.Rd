@@ -24,11 +24,15 @@
 }
 
 \examples{
-  #Construct x
-  x = rqfun(mu = 5, sd = 1.5, dist = "norm", pos = 2, term = c('1','log','1/sqrt'),a=NA,b=NA, method = 'exact')
+  #Construct x: log(x) and 1/sqrt(x) need x > 0, so use a uniform x on (1, 9).
+  #The exact method only supports x, x^2 and x^3, so use simulation here.
+  x = rqfun(dist = "unif", a = 1, b = 9, pos = 2, term = c('1','log','1/sqrt'), method = 'sim')
 
   ## plot and print function can be used to summary the rqfun function
-  #print(x)
-  #plot(x)
+  print(x)
+  plot(x)
+
+  ## sample size to detect the linear term with 80\% power
+  power.rq.test(x = x, power = 0.8, beta = c(1, 0.3, 0.5, 0.5))
 }
     

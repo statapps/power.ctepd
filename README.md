@@ -17,7 +17,7 @@ alled in your R. Invoke R and then type
 
 3. Install "power.ctepd" package with R command
 
-  install_github("statapps/ctepd")
+  install_github("statapps/power.ctepd")
 
 
 Version history,
@@ -26,3 +26,8 @@ Version history,
 2. version 0.06: add sample size for Simon's pick winner design(2016).
 3. version 0.07: add sample size for case control SNP analysis (2017).
 4. version 0.08: add sample size for false discovery rate (FDR) with t-tests (2017).
+5. version 0.09: bug fixes (2026): smr.ca expected deaths (daily rates, person-years method);
+   power.rq.test, kerneldens and quantile regression variance; ia.adj and hr > 1 in
+   power.2surv.test; arcSinCI and normCI limits; smallest n in n.pick.winner and
+   power.fdr.tt; power.surv.test now reports the adjusted followup and renames
+   median.dur to pyear.per.pt; R CMD check clean.

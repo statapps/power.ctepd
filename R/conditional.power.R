@@ -17,7 +17,7 @@ conditional.power = function(tk = 0.0, theta=-0.5, sig.level = 0.025, power = 0.
   cat('\n One-sided conditional power at H1: theta=delta(<0):', cpl, '\n')
 
   qtu = zk*sqrt(Ik) - za*sqrt(Im)+theta*(Im-Ik)
-  qtu = qtl/sqrt(Im-Ik)
+  qtu = qtu/sqrt(Im-Ik)
   cpu = pnorm(qtu)*100
   #cat('\n One-sided conditional power = ', cpu, '\n')
   NOTE = 'cpower is conditional power for one-side futility analysis.' #\n      cpower is for two-sided test.'

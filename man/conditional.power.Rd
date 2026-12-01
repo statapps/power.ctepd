@@ -10,7 +10,7 @@ Conditional power for sequential tests.
   Compute conditional power for Sequential tests in clinical trials.
 }
 \usage{
-  conditional.power(tk=0, theta=0.5, sig.level=0.025, power = 0.8, tm = 0.5)
+  conditional.power(tk=0, theta=-0.5, sig.level=0.025, power = 0.8, tm = 0.5)
 
 # Conditional power for survival analysis
 #

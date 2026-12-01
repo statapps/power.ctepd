@@ -37,8 +37,22 @@ n.pick.winner = function(n = NULL, k = 2, p0=NULL, p1=NULL, power=NULL,
   })
   
   if(is.null(n)) {
-    n = uniroot(function(n) eval(p.body)-power, c(5, 500), tol = tol)$root
-    n = n + 1
+    # smallest integer n with power >= target: power is evaluated only at
+    # integers (it is a step function of n, so uniroot on it is unreliable).
+    # Double n until the target is reached, then bisect on integers.
+    pw = function(n) eval(p.body)
+    n.lo = 1
+    n.hi = 2
+    while (pw(n.hi) < power) {
+      n.lo = n.hi
+      n.hi = 2*n.hi
+      if (n.hi > 1e6) stop("power cannot be reached with n <= 1e6 per arm")
+    }
+    while (n.hi - n.lo > 1) {
+      n.mid = floor((n.lo + n.hi)/2)
+      if (pw(n.mid) >= power) n.hi = n.mid else n.lo = n.mid
+    }
+    n = n.hi
   }
   if(is.null(p1))
     p1 = uniroot(function(p1) eval(p.body)-power, c(p0-0.001, 0.99), tol = tol)$root
