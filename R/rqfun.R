@@ -270,8 +270,8 @@ kerneldens<-function(dist, tau, kernel.smooth=NULL, bw=NULL){
   K0=function(x) pnorm(x)
   k1=function(x) dunif(x,-1/2,1/2) #also dunif(x+1/2)
   k2=function(x) (fplus(x+1)-2*fplus(x)+fplus(x-1))
-  k3=function(x) ((fplus(x+3/2))^2-3*(fplus(x+1/2))^2+3*(fplus(x-1/2))^2+(fplus(x-3/2))^2)/2
-  k4=function(x) ((fplus(x+2))^3-4*(fplus(x+1))^3+6*(fplus(x))^34*(fplus(x-1))^3+(fplus(x-2))^3)/6
+  k3=function(x) ((fplus(x+3/2))^2-3*(fplus(x+1/2))^2+3*(fplus(x-1/2))^2-(fplus(x-3/2))^2)/2
+  k4=function(x) ((fplus(x+2))^3-4*(fplus(x+1))^3+6*(fplus(x))^3-4*(fplus(x-1))^3+(fplus(x-2))^3)/6
   K1=function(x) punif(x,-1/2,1/2) #also punif(x+1/2)
   K2=function(x) ((fplus(x+1))^2-2*(fplus(x))^2+(fplus(x-1))^2)/2
   K3=function(x) ((fplus(x+3/2))^3-3*(fplus(x+1/2))^3+3*(fplus(x-1/2))^3-(fplus(x-3/2))^3)/6
@@ -282,8 +282,7 @@ kerneldens<-function(dist, tau, kernel.smooth=NULL, bw=NULL){
     fsmooth=k0(z/bw)%*%rep(1,n)/(bw*n)
     Fsmooth=K0(z/bw)%*%rep(1,n)/n
   }
-
-  if (kernel.smooth==1){
+  else if (kernel.smooth==1){
     fsmooth=k1(z/bw)%*%rep(1,n)/(bw*n)
     Fsmooth=K1(z/bw)%*%rep(1,n)/n
   }
@@ -299,6 +298,7 @@ kerneldens<-function(dist, tau, kernel.smooth=NULL, bw=NULL){
     fsmooth=k4(z/bw)%*%rep(1,n)/(bw*n)
     Fsmooth=K4(z/bw)%*%rep(1,n)/n
   }
+  else stop("kernel.smooth must be NULL (normal kernel) or one of 1, 2, 3, 4.")
   ftau = fsmooth[sum(Fsmooth <= tau)]
   kerinfo=list(x = x, fx = fsmooth, Fx=Fsmooth, ftau = ftau)
   return(kerinfo)
