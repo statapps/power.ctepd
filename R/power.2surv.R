@@ -32,7 +32,10 @@ power.2surv.test = function (n = NULL, sig.level = 0.05, hr = NULL, s0 = 0.7,
     #ev0 = floor(w0*n*event_rate0)
     #ev1 = floor(w1*n*event_rate1)
     n.event = floor(n*event_rate)
-    1-pnorm(za, -delta/sqrt(1/(w0*w1*n.event)))
+    # interim analyses: ia.adj times the events give the power of a fixed design,
+    # so only n.event/ia.adj events count as effective information.
+    # abs(delta) gives the same power for hr > 1 as for 1/hr.
+    1-pnorm(za, abs(delta)*sqrt(w0*w1*n.event/ia.adj))
   })
   if (is.null(power)) 
     power = eval(p.body)
