@@ -23,6 +23,18 @@
   \item{b}{If dist is "unif", this is the upper limit of uniform distribution. It is optional if "mu" and "sd" are already specified.}
 }
 
+\value{
+\code{rqfun} returns an object of class 'rqfun', a list with elements
+  \item{mu}{Mean of the independent variable}
+  \item{sd}{Standard deviation of the independent variable}
+  \item{dist}{Distribution of the independent variable}
+  \item{term}{Terms of x in the regression function}
+  \item{pos}{Position(s) of the coefficient(s) of interest}
+  \item{method}{Method used to compute the matrix Q}
+  \item{a, b}{Limits of the uniform distribution (only when \code{dist = "unif"})}
+\code{print.rqfun} prints a summary and returns \code{x} invisibly; \code{plot.rqfun} plots the regression function and returns \code{NULL}.
+}
+
 \examples{
   #Construct x: log(x) and 1/sqrt(x) need x > 0, so use a uniform x on (1, 9).
   #The exact method only supports x, x^2 and x^3, so use simulation here.

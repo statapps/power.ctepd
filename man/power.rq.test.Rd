@@ -31,6 +31,16 @@ A \code{\link{rqfun}} object needs to be defined in univariate regression situat
 
 It is assumed that error distribution is iid, so the calculation of variance of regression coefficients are based on Section 3.2.2 of Quantile Regression(2005).
  }
+ \value{
+ Object of class 'power.htest', a list of the arguments (including the computed one) augmented with 'method' and 'note' elements.
+   \item{n}{Sample size (computed when \code{power} is given, rounded up)}
+   \item{beta}{Quantile regression coefficients}
+   \item{pos}{Position(s) of the coefficient(s) being tested}
+   \item{sd}{Standard deviation or scale of the error distribution}
+   \item{sig.level}{Significance level}
+   \item{power}{Power of the test at \code{n}}
+   \item{alternative}{One- or two-sided test}
+ }
  \note{
  Either n or power needs to be defined. They can not be NULL at the same time. If estimated sample size is desired, power should be given; if estimated power is desired, actual sample size n should be given.
  }

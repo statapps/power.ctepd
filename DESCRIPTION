@@ -1,13 +1,21 @@
 Package: power.ctepd
 Type: Package
-Title: Power and sample size for clinical trials and epidemiology
+Title: Power and Sample Size for Clinical Trials and Epidemiology
 Version: 0.09
 Date: 2026-12-01
-Author: Bingshu E. Chen
-Maintainer: Bingshu E. Chen <bingshu.chen@queensu.ca>
+Authors@R: c(
+    person("Bingshu E.", "Chen", email = "bingshu.chen@queensu.ca", role = c("aut", "cre")),
+    person("Zhenxian", "Gong", role = "ctb",
+           comment = "power.rq.test and quantile regression sample size"))
 Depends: pwr, survexp.fr
 Imports: stats, graphics, utils
-Description: power.ctepd is a set of tools to calculate power and sample size for clinical trilas and epidemiology. 
+Description: Tools to calculate power and sample size for clinical trials and
+    epidemiology, including one- and two-sample tests for survival data,
+    conditional power for group sequential trials, the pick-the-winner design
+    for randomized phase II trials, case-control genetic association studies
+    with SNPs or haplotypes, two-sample t-tests controlling the false discovery
+    rate, and quantile regression. Also computes standardized mortality ratios
+    using Canadian life tables.
 License: GPL (>=2)
 LazyLoad: yes
 LazyData: true
