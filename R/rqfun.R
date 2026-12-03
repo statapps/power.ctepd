@@ -85,17 +85,38 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
   # I removed set.seed because it was used in the main program.
   # We do not use set.seed multiple time in the simulation
   #set.seed(seed)
-  if(x$dist == 'norm')
-    xi = rnorm(B, x$mu, x$sd)
-  if(x$dist == 'bin')
-    xi = rbinom(B, 1, x$mu)
-  if(x$dist == 'unif')
-    xi = runif(B, x$a, x$b)
+  xi = .rqXi(x, B)
+  X = .rqX(x, xi)
+  x.lab = colnames(X)
+  Q =t(X)%*%X/B
+  dimnames(Q) = list(x.lab, x.lab)
 
+  if(X.return) {
+    Xb = cbind(xi, X)
+    Xb = Xb[1:min(B, 100), ]
+    tmp = sort(Xb[, 1], index.return=TRUE)
+    Xb = Xb[tmp$ix, ]
+    return(list(Q=Q, X=Xb))
+  } else {
+    return(Q)
+  }
+}
+
+###########Draw B values of the covariate x from its distribution#######
+.rqXi = function(x, B) {
+  switch(x$dist,
+         norm = rnorm(B, x$mu, x$sd),
+         bin  = rbinom(B, 1, x$mu),
+         unif = runif(B, x$a, x$b),
+         stop("x shall have a normal ('norm'), uniform ('unif') or binary ('bin') distribution."))
+}
+
+###########Design matrix (Intercept, terms of x) for covariate values xi#######
+.rqX = function(x, xi) {
   x.dim    = length(x$term)
-  X        = matrix(0, B, x.dim+1)
+  X        = matrix(0, length(xi), x.dim+1)
   x.lab    = rep(' ', x.dim+1)
-  X[, 1]   = rep(1, B)
+  X[, 1]   = 1
   x.lab[1] = 'Intercept'
   for (i in 1:x.dim) {
     j = i + 1
@@ -145,18 +166,8 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
       x.lab[j] = 'log(x)'
     }
   }
-  Q =t(X)%*%X/B
-  dimnames(Q) = list(x.lab, x.lab)
-
-  if(X.return) {
-    Xb = cbind(xi, X)
-    Xb = Xb[1:min(B, 100), ]
-    tmp = sort(Xb[, 1], index.return=TRUE)
-    Xb = Xb[tmp$ix, ]
-    return(list(Q=Q, X=Xb))
-  } else {
-    return(Q)
-  }
+  colnames(X) = x.lab
+  X
 }
 
 .getQe = function(x){
