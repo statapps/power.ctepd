@@ -18,7 +18,7 @@
 
 power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
                          beta = 1, sd = 1, dist="norm",kernel.smooth="norm",bw=NULL,
-                         alternative = c("two.sided", "one.sided")){
+                         alternative = c("two.sided", "one.sided"), rho = 0){
   #
   #x        is data in vector or matrix form
   #sig.level    is Type I error and power is Type II error
@@ -40,6 +40,11 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
       stop("Type II error is between 0 and 1.")
   }
 
+  # rho: correlation (multiple correlation) between the tested term(s) and
+  # adjustment covariates not in x; the variance is inflated by 1/(1 - rho^2)
+  if (!is.numeric(rho) || length(rho) != 1 || rho <= -1 || rho >= 1)
+    stop("rho must be a single number between -1 and 1.")
+
   alternative = match.arg(alternative)
   tside = switch(alternative, one.sided = 1, two.sided = 2)
 
@@ -47,7 +52,7 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
   METHOD = 'Sample size for quantile regression'
   pos = x$pos
   b   = beta[pos]
-  Vq  = .qrV(x, sd, tau, dist,kernel.smooth,bw)[pos, pos]
+  Vq  = .qrV(x, sd, tau, dist,kernel.smooth,bw)[pos, pos]/(1 - rho^2)
   df  = length(pos)
 
   p   = length(x$term)   # number of covariate terms (excluding intercept)
@@ -75,6 +80,7 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
   }
   power = eval(p.body)
 
+  if (rho != 0) NOTE = paste0(NOTE, '; adjusted for covariates with rho = ', rho)
   structure(list(n = n, beta = beta, pos = pos, sd = sd, sig.level = sig.level,
                  power = power, alternative = alternative, note = NOTE,
                  method = METHOD), class = "power.htest")

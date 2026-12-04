@@ -11,7 +11,7 @@
 \usage{
      power.rq.test(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
                      beta=1, sd=1, dist="norm", kernel.smooth="norm", bw=NULL,
-                     alternative = c("two.sided", "one.sided"))
+                     alternative = c("two.sided", "one.sided"), rho = 0)
 }
 \arguments{
    \item{n}{Given sample size to compute power.}
@@ -25,9 +25,24 @@
    \item{kernel.smooth}{The kernel used to smooth the residuals: "norm" (standard normal, the default), or B-spline kernels of increasing order "unif" (uniform on -1/2 to 1/2), "tri" (triangular), "quad" (quadratic) and "cubic".}
    \item{bw}{The bandwidth used in kernel smoothing. Small bandwidth results in under-smoothing whereas large bandwidth causes over-smoothing. Default is NULL and bandwidth is estimated by normal distribution approximation or Silverman's (1986) rule of thumb by default.}
    \item{alternative}{Choose either "one.sided" for one sided test or "two.sided" for two sided test.}
+   \item{rho}{Correlation between the covariate of interest and other covariates that the
+     analysis will adjust for but that are not in \code{x}; with several adjustment covariates,
+     the multiple correlation (the square root of \eqn{R^2} from regressing the covariate of
+     interest on them). The variance of the tested coefficient(s) is inflated by
+     \eqn{1/(1-\rho^2)}. The default 0 means no adjustment covariates.}
  }
 \details{
+The name \code{power.rq.test} follows the function \code{\link[quantreg]{rq}} for quantile
+regression in package \pkg{quantreg} (Koenker, 2005): the sample size and power are for a test
+of coefficients in a model that would be fitted by \code{rq()}.
+
 A \code{\link{rqfun}} object needs to be defined in univariate regression situation. Here "univariate" means the independent variables are transformation of a single variable. It is defined as following: x = rqfun(mu=0, sd=1, dist='norm', term=c('1'), pos=2, method='exact', a =NA,  b=NA). It contains the information of the independent variable.
+
+Adjustment covariates, such as confounders, are handled through \code{rho}: under iid errors,
+adding covariates with multiple correlation \eqn{\rho} with the covariate of interest
+multiplies its asymptotic variance, and so the sample size, by the variance inflation factor
+\eqn{1/(1-\rho^2)}, as in linear regression. Their own coefficients do not affect the
+sample size.
 
 It is assumed that error distribution is iid, so the calculation of variance of regression coefficients are based on Section 3.2.2 of Quantile Regression(2005).
  }
@@ -54,4 +69,8 @@ Silverman, B.W. (1986). Density Estimation for Statistics and Data Analysis. Lon
  #Compute estimated sample size when power is 0.8
  power.rq.test(x=x, power = 0.8, tau = 0.2, beta = c(1,0.5),
                 sd = 10, dist = "norm", alternative = 'two.sided')
+ #Binary exposure (47\% exposed), adjusted for a confounder with correlation 0.3
+ xb = rqfun(mu = 0.47, dist = "bin", pos = 2, term = c('1'))
+ power.rq.test(x = xb, power = 0.8, tau = 0.5, beta = c(0, 0.5), sd = 1)
+ power.rq.test(x = xb, power = 0.8, tau = 0.5, beta = c(0, 0.5), sd = 1, rho = 0.3)
  }
