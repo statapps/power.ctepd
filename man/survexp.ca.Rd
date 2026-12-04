@@ -20,5 +20,29 @@
   data(survexp.ca)
   head(survexp.ca)
   is.ratetable(survexp.ca)
+
+  ### generate simulated data
+  #library('power.ctepd')
+  #data(survexp.ca)
+  time = c(1, 2, 4, 5, 9)
+  event = c(1, 1, 0, 1, 1)
+  year = c(2008, 2009, 2010, 2008, 2010)
+  age = c(60, 56, 70, 65, 61)
+  sex=c('female', 'male', 'female', 'female', 'male')
+
+  ### fit smr model
+  fit = smr.ca(time, event, age, sex, year)
+
+  ### survival curve for Canadian population
+  St = c(1, exp(-cumsum(fit$can.haz)))
+
+  sft = survfit(Surv(time, event)~1)
+
+  plot(sft,  ylab = 'Survival Probability', xlab = 'Years',
+                  xlim = c(0, 10), conf.int = FALSE, lwd = 4, col = 'red')
+  lines(0:10, St, lwd = 4, col = 'blue')
+  legend(1, 0.4, c('Simulated patients', 'Canadian population'),
+	                lwd = c(4, 4), col=c('red', 'blue'))
+
 }
 
