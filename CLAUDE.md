@@ -19,3 +19,6 @@ R package for power and sample size calculations in clinical trials and epidemio
 - `survexp.ca` stores daily hazards (age cutpoints in days); multiply by 365.25
   for annual rates.
 - Tests are not a priority for now.
+- Examples: keep simulations, bootstraps and other replications very small
+  (e.g. `nsim = 3`, `B = 10`), even inside `\donttest{}`, so every example runs in well
+  under 5 seconds.

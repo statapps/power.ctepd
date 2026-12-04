@@ -6,8 +6,11 @@
 
 ########################Initiate regression function#####################################
 rqfun = function(mu=0, sd=1, dist='norm', term=c('1'), pos=2, method='exact',
-                         a=NA,  b=NA) {
-  x = list(mu=mu, sd=sd, dist=dist, term=term, pos=pos, method=method)
+                         a=NA,  b=NA, B = 100000) {
+  # B = number of random draws of x used by the simulation method ('sim')
+  if (!is.numeric(B) || length(B) != 1 || B < 1)
+    stop("'B' must be a positive number of simulation draws")
+  x = list(mu=mu, sd=sd, dist=dist, term=term, pos=pos, method=method, B=round(B))
   if (x$dist == 'bin') {
     if (x$mu<0||x$mu>1)
       stop("Probability of binary distribution is between 0 and 1.")
@@ -54,7 +57,7 @@ print.rqfun = function(x, ...) {
   if (x$method == 'exact')
     cat('Exact ')
   else
-    cat('Simulation ')
+    cat('Simulation (B =', x$B, 'draws) ')
   cat('method is used to calculate matrix Q = E(t(X)%*%(X)).\n')
   cat('Term(s) with * will be used in sample size calculation\n')
   invisible(x)
@@ -81,7 +84,9 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
 }
 
 ###########Find the matrix Q by simulation method#######################
-.getQs = function(x, B = 100000, X.return=FALSE) {
+.getQs = function(x, B = x$B, X.return=FALSE) {
+  # objects created before the B argument existed use 100000 draws
+  if (is.null(B)) B = 100000
   # I removed set.seed because it was used in the main program.
   # We do not use set.seed multiple time in the simulation
   #set.seed(seed)
