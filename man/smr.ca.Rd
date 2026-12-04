@@ -8,13 +8,14 @@ Standard mortality ratio (SMR) for Canadian population
 Modify the file from SMR in survexp.fr package to calculation standard mortality ratio for Canadian population.
 }
 \usage{
-smr.ca(time, event, age, sex, ratetable = survexp.ca, alpha = 0.05)
+smr.ca(time, event, age, sex, year = NULL, ratetable = survexp.ca, alpha = 0.05)
 }
 \arguments{
   \item{time}{Survival time}
   \item{event}{Event status, 1 for death and 0 for alive}
   \item{age}{Age of the subject}
-  \item{sex}{Gender of the subject, 1 for male and 2 for female}
+  \item{sex}{Gender of the subject, 1 for male and 2 for female, or "male" and "female"}
+  \item{year}{Calendar year of entry (e.g. 2008), one value or one per subject. Each year of follow-up uses the rates of the following calendar year; years outside the table use the nearest year in the table. Default NULL uses the first year in the table (2003 for survexp.ca)}
   \item{ratetable}{Expected mortality rate table for Canadian population, default is survexp.ca}
   \item{alpha}{Nominal level of confidence interval. Default is 0.05}
 }
