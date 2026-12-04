@@ -58,11 +58,11 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
   p   = length(x$term)   # number of covariate terms (excluding intercept)
 
   if (df == 1) {
-    # t-test for a single coefficient
+    # t-test for a single coefficient, n-p-1 df as in quantreg's summary.rq
     p.body = quote({
-      1-pt(qt(1-sig.level/tside,n-2), ncp = b/(sqrt(Vq/n)), df=n-2)
+      1-pt(qt(1-sig.level/tside,n-p-1), ncp = b/(sqrt(Vq/n)), df=n-p-1)
     })
-    n.min = 3
+    n.min = p + 2
   } else {
     # Wald (F) test for several coefficients
     lambda = as.numeric(t(b)%*%solve(Vq)%*%b)
