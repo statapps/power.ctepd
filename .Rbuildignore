@@ -1,1 +1,9 @@
 ^CLAUDE\.md$
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.Rhistory$
+^\.RData$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^\.github$
+^README\.Rmd$
