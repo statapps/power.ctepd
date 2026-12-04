@@ -9,7 +9,7 @@ Authors@R: c(
            comment = "power.rq.test and quantile regression sample size"))
 Depends: pwr, survexp.fr
 Imports: stats, graphics, utils
-Suggests: quantreg
+Suggests: quantreg, shiny
 Description: Tools to calculate power and sample size for clinical trials and
     epidemiology, including one- and two-sample tests for survival data,
     conditional power for group sequential trials, the pick-the-winner design
