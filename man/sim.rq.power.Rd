@@ -67,8 +67,10 @@ x = rqfun(mu = 0.5, dist = "bin", pos = 2, term = c('1'))
 pw = power.rq.test(x = x, power = 0.8, tau = 0.5, beta = c(0, 0.5), sd = 1)
 pw
 ## check the asymptotic sample size by simulation (use larger nsim in practice)
+\donttest{
 if (requireNamespace("quantreg", quietly = TRUE)) {
   set.seed(1)
   sim.rq.power(n = pw$n, x = x, tau = 0.5, beta = c(0, 0.5), sd = 1, nsim = 100)
+}
 }
 }
