@@ -12,17 +12,22 @@
 \usage{
   rqfun(mu=0, sd=1, dist='norm', term=c('1'), pos=2, method='exact', a=NA,  b=NA,
         B = 100000)
+  \method{print}{rqfun}(x, \dots)
+  \method{plot}{rqfun}(x, beta = NULL, B = 100, \dots)
 }
 \arguments{
   \item{mu}{Mean of independent variable under univariate case.}
   \item{sd}{Standard deviation of independent variable under univariate case..}
-  \item{dist}{The distribution which takes "norm" as normal and "unif" as uniform.}
+  \item{dist}{The distribution of the covariate: "norm" (normal), "unif" (uniform) or "bin" (binary, with \code{mu} the probability of 1).}
   \item{term}{It takes a vector of strings of the form of integers or "log", "sqrt" and "exp" eg. term=c("1","-1","log", "sqrt") indicates there are 4 variables: x,1/x,log(x) and sqrt(x)}
   \item{pos}{The position of the regression coefficient(s) of interest (position of intercept is 1, but it is not important, so 1 is not recommended).}
   \item{method}{"exact" or "sim" which are the methods to compute variance of regression coefficients, "exact" method is recommended when variables are chosen from x,x^2,x^3,...,and x^5}
   \item{a}{If dist is "unif", this is the lower limit of uniform distribution. It is optional if "mu" and "sd" are already specified.}
   \item{b}{If dist is "unif", this is the upper limit of uniform distribution. It is optional if "mu" and "sd" are already specified.}
-  \item{B}{Number of random draws of x used to approximate the matrix Q when \code{method = "sim"} (or when the exact method is not available). The simulation error of Q, and hence of the sample size, decreases with B, so use a large number (the default 100000 or more) in practice. Small values are only suitable for quick examples.}
+  \item{B}{Number of random draws of x used to approximate the matrix Q when \code{method = "sim"} (or when the exact method is not available). The simulation error of Q, and hence of the sample size, decreases with B, so use a large number (the default 100000 or more) in practice. Small values are only suitable for quick examples. In \code{plot}, the number of random values of x used to draw the curve.}
+  \item{x}{An object of class \code{rqfun}, for the \code{print} and \code{plot} methods.}
+  \item{beta}{Quantile regression coefficients used by \code{plot}, the intercept first; \code{NULL} sets all coefficients to 1.}
+  \item{\dots}{Further arguments, not used.}
 }
 
 \details{

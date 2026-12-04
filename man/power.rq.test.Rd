@@ -10,7 +10,7 @@
 }
 \usage{
      power.rq.test(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
-                     beta=1, sd=1, dist="Norm", kernel.smooth=NULL, bw=NULL,
+                     beta=1, sd=1, dist="norm", kernel.smooth="norm", bw=NULL,
                      alternative = c("two.sided", "one.sided"))
 }
 \arguments{
@@ -21,8 +21,8 @@
    \item{tau}{The desired quantile between 0 and 1. The default is 0.5.}
    \item{beta}{The desired quantile regression coefficient. It can be a sigle number or a vector.}
    \item{sd}{Standard deviation or scale of error distribution.}
-   \item{dist}{The distribution of error. It takes "Norm","Cauchy","Gamma" or a vector of residuals if distribution is unknown and to be estimated. }
-   \item{kernel.smooth}{It takes values 1,2,3,4 indicating the number of kernels used. 1 kernel is a uniform variable bounded by -1/2 and 1/2. Standard normal kernel is used by default if no values are specified.}
+   \item{dist}{The distribution of error: "norm" (normal), "cauchy", "gamma" (a gamma error on the log scale), or a vector of residuals if the distribution is unknown and to be estimated.}
+   \item{kernel.smooth}{The kernel used to smooth the residuals: "norm" (standard normal, the default), or B-spline kernels of increasing order "unif" (uniform on -1/2 to 1/2), "tri" (triangular), "quad" (quadratic) and "cubic".}
    \item{bw}{The bandwidth used in kernel smoothing. Small bandwidth results in under-smoothing whereas large bandwidth causes over-smoothing. Default is NULL and bandwidth is estimated by normal distribution approximation or Silverman's (1986) rule of thumb by default.}
    \item{alternative}{Choose either "one.sided" for one sided test or "two.sided" for two sided test.}
  }
@@ -53,5 +53,5 @@ Silverman, B.W. (1986). Density Estimation for Statistics and Data Analysis. Lon
  x = rqfun(mu = 5, sd = 1.5, dist = "norm", pos = 2, term = c('1'),a=NA,b=NA, method = 'exact')
  #Compute estimated sample size when power is 0.8
  power.rq.test(x=x, power = 0.8, tau = 0.2, beta = c(1,0.5),
-                sd = 10, dist = "Norm", alternative = 'two.sided')
+                sd = 10, dist = "norm", alternative = 'two.sided')
  }

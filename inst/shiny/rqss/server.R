@@ -49,11 +49,10 @@ server<-function(input,output){
     res<-read.table(file = fileres$datapath)
     res<-res[,1]
     if(is.numeric(res)==TRUE){
-      # "norm" means the default normal kernel (NULL); an empty bandwidth means the default
-      ks = if (input$kernel.smooth == "norm") NULL else as.numeric(input$kernel.smooth)
+      # an empty bandwidth means the default
       bw = if (is.na(input$bw)) NULL else input$bw
       pwn = try(power.rq.test(x=x,n=n,sig.level = input$sig.level,power = pwr,tau = input$tau,sd = input$sd,
-                  beta=beta,dist=res,kernel.smooth = ks,bw = bw,alternative = input$alternative))
+                  beta=beta,dist=res,kernel.smooth = input$kernel.smooth,bw = bw,alternative = input$alternative))
     } else {
       return("The residual file must hold a single column of numbers.")
     }

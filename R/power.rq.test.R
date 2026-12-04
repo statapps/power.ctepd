@@ -17,7 +17,7 @@
 ## Sample size for quantile regression
 
 power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
-                         beta = 1, sd = 1, dist="Norm",kernel.smooth=NULL,bw=NULL,
+                         beta = 1, sd = 1, dist="norm",kernel.smooth="norm",bw=NULL,
                          alternative = c("two.sided", "one.sided")){
   #
   #x        is data in vector or matrix form
@@ -26,8 +26,8 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
   #beta       is a vector of all estimated regression coefficients in quantile regression
   #sigm     is variance?
   #
-  # dist    is the distribution of error term: it can be Normal ('norm'), Cauchy ('cauchy')
-  #         or mixed normal ('mixed')
+  # dist    is the distribution of error term: normal ('norm'), Cauchy ('cauchy'),
+  #         log-gamma ('gamma'), or a vector of residuals for kernel smoothing
   #
   #Note that since we test the coefficient is 0 under null hypothesis, beta[pos] is also the
   #difference, delta in Section 1.3.3 of Sample Size Calculations in Clinical Research 2008

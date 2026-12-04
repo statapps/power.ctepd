@@ -11,7 +11,7 @@
   from \code{power.rq.test} at a given \code{n}.
 }
 \usage{
-  sim.rq.power(n, x, tau = 0.5, beta = 1, sd = 1, dist = "Norm",
+  sim.rq.power(n, x, tau = 0.5, beta = 1, sd = 1, dist = "norm",
                sig.level = 0.05, nsim = 1000, se = "iid",
                alternative = c("two.sided", "one.sided"))
 }
@@ -22,7 +22,7 @@
   \item{beta}{Quantile regression coefficients, the intercept first and then one for each
     term of \code{x}.}
   \item{sd}{Standard deviation or scale of the error distribution, as in \code{\link{power.rq.test}}.}
-  \item{dist}{The distribution of error: "Norm", "Cauchy", "Gamma" (log-Gamma error, as in
+  \item{dist}{The distribution of error: "norm", "cauchy", "gamma" (log-gamma error, as in
     \code{\link{power.rq.test}}), or a vector of residuals that are resampled.}
   \item{sig.level}{Significance level of the test. The default is 0.05.}
   \item{nsim}{Number of simulated data sets.}

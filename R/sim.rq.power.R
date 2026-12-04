@@ -9,7 +9,7 @@
 # residuals (kernel case).
 #
 ############################################################################################
-sim.rq.power = function(n, x, tau = 0.5, beta = 1, sd = 1, dist = "Norm",
+sim.rq.power = function(n, x, tau = 0.5, beta = 1, sd = 1, dist = "norm",
                         sig.level = 0.05, nsim = 1000, se = "iid",
                         alternative = c("two.sided", "one.sided")) {
   if (!requireNamespace("quantreg", quietly = TRUE))
@@ -31,13 +31,13 @@ sim.rq.power = function(n, x, tau = 0.5, beta = 1, sd = 1, dist = "Norm",
     rerr = function(n) sample(res, n, replace = TRUE)
   } else {
     rerr = switch(dist,
-      Norm   = function(n) rnorm(n, 0, sd) - qnorm(tau, 0, sd),
-      Cauchy = function(n) rcauchy(n, 0, sd) - qcauchy(tau, 0, sd),
-      Gamma  = function(n) {
+      norm   = function(n) rnorm(n, 0, sd) - qnorm(tau, 0, sd),
+      cauchy = function(n) rcauchy(n, 0, sd) - qcauchy(tau, 0, sd),
+      gamma  = function(n) {
         k = 1/sd^2
         log(rgamma(n, k, scale = 1/k)) - log(qgamma(tau, k, scale = 1/k))
       },
-      stop("dist must be 'Norm', 'Cauchy', 'Gamma' or a numeric vector of residuals."))
+      stop("dist must be 'norm', 'cauchy', 'gamma' or a numeric vector of residuals."))
   }
 
   reject = logical(nsim)

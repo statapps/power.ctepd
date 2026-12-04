@@ -224,11 +224,11 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
 ##########################################################################
 # Calculate the asymptotic variance matrix of quantile regression beta hat
 #
-.qrV=function(x, sd, tau, dist="Norm",kernel.smooth,bw,subint){
+.qrV=function(x, sd, tau, dist="norm",kernel.smooth="norm",bw,subint){
   #
   # x       Covariate
   # s       sd of error distribution
-  # dist    distribution of error: Norm, Cauchy or Gamma
+  # dist    distribution of error: "norm", "cauchy", "gamma" (log-gamma) or residuals
   # w       A vector of weights when d="Mix"
   # Q = E(t(X)%*%X) for the design (1, terms of x), for any number of terms.
   # The exact method needs polynomial terms ('1', '2', '3') and a normal,
@@ -244,18 +244,18 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
   }
 
   Q=solve(Q)
-  if (is.null(dist)||is.character(dist)==TRUE){
-  if (is.null(dist)||dist=="Norm") {
+  if (is.character(dist)==TRUE){
+  if (dist=="norm") {
     if (length(sd)>1)
       stop("Need a single number for standard deviation.")
     df2 = dnorm(qnorm(tau,0,sd),0,sd)^2
   }
-  else if (dist=="Cauchy") {
+  else if (dist=="cauchy") {
     if (length(sd)>1)
       stop("Need a single number for Cauchy scale parameter.")
     df2 = dcauchy(qcauchy(tau,0,sd),0,sd)^2
   }
-  else if(dist=='Gamma') {
+  else if(dist=='gamma') {
     # Error Ui has Gamma distribution with Gamma(k, 1/k), Var(Ui) = 1/k = s^2
     # log(Yi) = x%*%beta + log(Ui) - log(U_tau)
     # Vi = logUi - logU_tau, Vi has density density U_tau*exp(v)*f_Ui(U_tau*exp(v))
@@ -264,6 +264,7 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
     U_tau = qgamma(tau,k,scale = 1/k)
     df2 = (U_tau*dgamma(U_tau,k,scale = 1/k))^2
   }
+  else stop("dist must be 'norm', 'cauchy', 'gamma' or a numeric vector of residuals.")
   }
   else if(is.numeric(dist)==TRUE){
       df2=.kerneldens(dist,tau,kernel.smooth,bw)$ftau
@@ -272,7 +273,7 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
   Var = tau*(1-tau)/df2*Q
   return(Var)
 }
-.kerneldens<-function(dist, tau, kernel.smooth=NULL, bw=NULL){
+.kerneldens<-function(dist, tau, kernel.smooth="norm", bw=NULL){
   n=length(dist)
   m = 100
   pt = (1:m)/(m+1)
@@ -294,34 +295,35 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
   K4=function(x) ((fplus(x+2))^4-4*(fplus(x+1))^4+6*(fplus(x))^4-4*(fplus(x-1))^4+(fplus(x-2))^4)/24
   x = quantile(dist, pt)
   z=x%*%t(rep(1,n))-rep(1,m)%*%t(dist)
-  if(is.null(kernel.smooth)) {
+  # kernels: normal, and B-splines of order 1 to 4 (uniform, triangular, quadratic, cubic)
+  if(kernel.smooth=="norm") {
     fsmooth=k0(z/bw)%*%rep(1,n)/(bw*n)
     Fsmooth=K0(z/bw)%*%rep(1,n)/n
   }
-  else if (kernel.smooth==1){
+  else if (kernel.smooth=="unif"){
     fsmooth=k1(z/bw)%*%rep(1,n)/(bw*n)
     Fsmooth=K1(z/bw)%*%rep(1,n)/n
   }
-  else if (kernel.smooth==2){
+  else if (kernel.smooth=="tri"){
     fsmooth=k2(z/bw)%*%rep(1,n)/(bw*n)
     Fsmooth=K2(z/bw)%*%rep(1,n)/n
   }
-  else if (kernel.smooth==3){
+  else if (kernel.smooth=="quad"){
     fsmooth=k3(z/bw)%*%rep(1,n)/(bw*n)
     Fsmooth=K3(z/bw)%*%rep(1,n)/n
   }
-  else if (kernel.smooth==4){
+  else if (kernel.smooth=="cubic"){
     fsmooth=k4(z/bw)%*%rep(1,n)/(bw*n)
     Fsmooth=K4(z/bw)%*%rep(1,n)/n
   }
-  else stop("kernel.smooth must be NULL (normal kernel) or one of 1, 2, 3, 4.")
+  else stop("kernel.smooth must be 'norm', 'unif', 'tri', 'quad' or 'cubic'.")
   ftau = fsmooth[sum(Fsmooth <= tau)]
   kerinfo=list(x = x, fx = fsmooth, Fx=Fsmooth, ftau = ftau)
   return(kerinfo)
 }
 #m = 100
 #rs = rchisq(m, 16)
-#ki = .kerneldens(rs, 0.5, kernel.smooth=2)
+#ki = .kerneldens(rs, 0.5, kernel.smooth="tri")
 #hist(rs)
 #plot(ki$x, ki$fx, type = 'l')
 #lines(ki$x, dchisq(ki$x, 16))
