@@ -14,13 +14,13 @@ bibentry(bibtype="Manual",
 	 key= "power.ctepd"
 	 )
 
-bibentry(bibtype= "article",
-         title="Sample size for quantile regression",
-	 author=c(person(c("Bingshu E"), "Chen"),
-	          person(c("Zhenxian"), "Gong")),
+bibentry(bibtype = "MastersThesis",
+         title = "Estimation of Sample Size and Power for Quantile Regression",
+         author = person(c("Zhenxian"), "Gong"),
          year = "2016",
-         journal= "Data Analysis",
-         address = "New York",
-         isbn = "",
-	 key = "Sample size"
+         school = "Queen's University",
+         address = "Kingston, Ontario, Canada",
+         type = "Master's project report",
+         url = "https://hdl.handle.net/1974/14739",
+         key = "Gong2016"
 	 )
