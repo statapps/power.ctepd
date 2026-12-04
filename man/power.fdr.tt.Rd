@@ -56,7 +56,7 @@ discovery rate with application to microarray analysis. Bioinformatics, 23, 739-
     \code{\link{power.pga.snp}}, 
     \code{\link{power.surv.test}},
     \code{\link{power.t.test}}, 
-    \code{\link{pwr.2p.test}}
+    \code{\link[pwr]{pwr.2p.test}}
   }
 \examples{
 # Example from the paper.

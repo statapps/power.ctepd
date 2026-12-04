@@ -57,7 +57,7 @@ Bingshu E. Chen (bingshu.chen@queensu.ca)
 \seealso{
 \code{\link{power.surv.test}},
 \code{\link{power.t.test}},
-\code{\link{pwr.p.test}}
+\code{\link[pwr]{pwr.p.test}}
 }
 \examples{
 ## Example: sample size for a three arms study

@@ -68,7 +68,7 @@ Jennison C. and Turnbull B. W. (2000). Group Sequential methods applications to 
   \seealso{
     \code{\link{power.surv.test}},
     \code{\link{power.t.test}}, 
-    \code{\link{pwr.2p.test}}
+    \code{\link[pwr]{pwr.2p.test}}
   }
 \examples{
 # Example

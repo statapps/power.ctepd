@@ -40,7 +40,7 @@ Bingshu E. Chen (bingshu.chen@queensu.ca)
 %%\note{}
 %% ~Make other sections like Warning with \section{Warning }{....} ~
 \seealso{
-\code{\link{SMR}}, \code{\link{survexp.us}}, \code{\link{survexp.fr}}. 
+\code{\link[survexp.fr]{SMR}}, \code{\link[survival]{survexp.us}}, \code{\link[survexp.fr]{survexp.fr}}. 
 }
 \examples{
 ##

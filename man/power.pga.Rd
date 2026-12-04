@@ -72,7 +72,7 @@ Menashe, I., Rosenberg, P. S. and Chen, B. E., (2008). PGA: power calculator for
   \seealso{
     \code{\link{power.t.test}}, 
     \code{\link{power.surv.test}}, 
-    \code{\link{pwr.2p.test}}
+    \code{\link[pwr]{pwr.2p.test}}
   }
 \examples{
 # Example from paper by Menash, Ronenberg and Chen (2008).

@@ -60,7 +60,7 @@ Bingshu E. Chen (bingshu.chen@queensu.ca)
 \seealso{
 \code{\link{power.t.test}}, 
 \code{\link{power.2surv.test}},
-\code{\link{pwr.p.test}}
+\code{\link[pwr]{pwr.p.test}}
 }
 \examples{
 ##
