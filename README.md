@@ -31,3 +31,8 @@ Version history,
    power.2surv.test; arcSinCI and normCI limits; smallest n in n.pick.winner and
    power.fdr.tt; power.surv.test now reports the adjusted followup and renames
    median.dur to pyear.per.pt; R CMD check clean.
+6. version 0.11: smr.ca takes the calendar year of entry (year argument) and accepts
+   sex as "male"/"female"; add sim.rq.power (Monte Carlo check of power.rq.test) and
+   run.rq.app (Shiny calculator for quantile regression sample size); arcSinCI and
+   normCI removed (moved to the lpl package); conditional power messages use
+   message(); DESCRIPTION, CITATION and help pages updated for CRAN (2026).
