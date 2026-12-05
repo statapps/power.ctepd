@@ -18,7 +18,7 @@
 
 power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
                          beta = 1, sd = 1, dist="norm",kernel.smooth="norm",bw=NULL,
-                         alternative = c("two.sided", "one.sided"), rho = 0){
+                         alternative = c("two.sided", "one.sided"), rho = 0, gamma = NULL){
   #
   #x        is data in vector or matrix form
   #sig.level    is Type I error and power is Type II error
@@ -52,7 +52,8 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
   METHOD = 'Sample size for quantile regression'
   pos = x$pos
   b   = beta[pos]
-  Vq  = .qrV(x, sd, tau, dist,kernel.smooth,bw)[pos, pos]/(1 - rho^2)
+  # gamma: location-scale errors with scale X'gamma (NULL = iid errors)
+  Vq  = .qrV(x, sd, tau, dist,kernel.smooth,bw,gamma=gamma)[pos, pos]/(1 - rho^2)
   df  = length(pos)
 
   p   = length(x$term)   # number of covariate terms (excluding intercept)
@@ -80,6 +81,8 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
   }
   power = eval(p.body)
 
+  if (!is.null(gamma)) NOTE = paste0(NOTE, '; location-scale errors, gamma = (',
+                                     paste(gamma, collapse = ', '), ')')
   if (rho != 0) NOTE = paste0(NOTE, '; adjusted for covariates with rho = ', rho)
   structure(list(n = n, beta = beta, pos = pos, sd = sd, sig.level = sig.level,
                  power = power, alternative = alternative, note = NOTE,

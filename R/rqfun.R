@@ -224,7 +224,7 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
 ##########################################################################
 # Calculate the asymptotic variance matrix of quantile regression beta hat
 #
-.qrV=function(x, sd, tau, dist="norm",kernel.smooth="norm",bw,subint){
+.qrV=function(x, sd, tau, dist="norm",kernel.smooth="norm",bw,subint,gamma=NULL){
   #
   # x       Covariate
   # s       sd of error distribution
@@ -243,7 +243,15 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
     Q = .getQs(x)
   }
 
-  Q=solve(Q)
+  if (is.null(gamma)) {
+    Q = solve(Q)
+  } else {
+    # location-scale errors, scale h(X) = X'gamma: sandwich D1^{-1} D0 D1^{-1}
+    # D0 and D1 from the same covariate distribution (a normal x is truncated)
+    D = .getD1(x, gamma)
+    D1i = solve(D$D1)
+    Q = D1i %*% D$D0 %*% D1i
+  }
   if (is.character(dist)==TRUE){
   if (dist=="norm") {
     if (length(sd)>1)
@@ -273,6 +281,32 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
   Var = tau*(1-tau)/df2*Q
   return(Var)
 }
+##########D0 = E(XX') and D1 = E(XX'/h(X)), h(X) = X'gamma, for location-scale errors#######
+# Binary x: exact (two support points). Otherwise x$B random draws of x; a normal
+# x is truncated to mu +/- 3 sd so that h(X) can stay positive.
+.getD1 = function(x, gamma) {
+  if (x$dist == 'bin') {
+    X = .rqX(x, c(0, 1))
+    w = c(1 - x$mu, x$mu)
+  } else {
+    B = if (is.null(x$B)) 100000 else x$B
+    xi = .rqXi(x, B)
+    if (x$dist == 'norm') xi = xi[abs(xi - x$mu) <= 3*x$sd]
+    X = .rqX(x, xi)
+    w = rep(1/length(xi), length(xi))
+  }
+  if (length(gamma) != ncol(X))
+    stop("gamma must have length ", ncol(X), " (intercept and one per term).")
+  h = drop(X %*% gamma)
+  if (any(h <= 0))
+    stop("The scale X'gamma must be positive for every covariate value; ",
+         "change gamma (a normal x is truncated to mu +/- 3 sd).")
+  D0 = t(X) %*% (X*w)
+  D1 = t(X) %*% (X*(w/h))
+  dimnames(D0) = dimnames(D1) = list(colnames(X), colnames(X))
+  list(D0 = D0, D1 = D1)
+}
+
 .kerneldens<-function(dist, tau, kernel.smooth="norm", bw=NULL){
   n=length(dist)
   m = 100

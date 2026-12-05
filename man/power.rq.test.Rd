@@ -11,7 +11,7 @@
 \usage{
      power.rq.test(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
                      beta=1, sd=1, dist="norm", kernel.smooth="norm", bw=NULL,
-                     alternative = c("two.sided", "one.sided"), rho = 0)
+                     alternative = c("two.sided", "one.sided"), rho = 0, gamma = NULL)
 }
 \arguments{
    \item{n}{Given sample size to compute power.}
@@ -30,6 +30,10 @@
      the multiple correlation (the square root of \eqn{R^2} from regressing the covariate of
      interest on them). The variance of the tested coefficient(s) is inflated by
      \eqn{1/(1-\rho^2)}. The default 0 means no adjustment covariates.}
+   \item{gamma}{Coefficients of the scale function for location-scale errors,
+     \eqn{Y = X'\beta + (X'\gamma)\epsilon}, one for the intercept and one for each term of
+     \code{x}. The error \eqn{\epsilon} has the distribution given by \code{dist} and \code{sd}.
+     The default \code{NULL} means iid errors.}
  }
 \details{
 The name \code{power.rq.test} follows the function \code{\link[quantreg]{rq}} for quantile
@@ -44,7 +48,16 @@ multiplies its asymptotic variance, and so the sample size, by the variance infl
 \eqn{1/(1-\rho^2)}, as in linear regression. Their own coefficients do not affect the
 sample size.
 
-It is assumed that error distribution is iid, so the calculation of variance of regression coefficients are based on Section 3.2.2 of Quantile Regression(2005).
+Under location-scale errors (\code{gamma} given), the slopes \eqn{\beta(\tau)} change with
+\eqn{\tau} and the variance is the sandwich
+\eqn{\tau(1-\tau)s(\tau)^2 D_1^{-1} D_0 D_1^{-1}}, where \eqn{s(\tau)} is the sparsity of
+\eqn{\epsilon}, \eqn{D_0 = E(XX')} and \eqn{D_1 = E(XX'/X'\gamma)} (Koenker, 2005, Section 4.2).
+\eqn{D_0} and \eqn{D_1} are exact for a binary covariate and otherwise computed from \code{B}
+random draws of the covariate (see \code{\link{rqfun}}). A normal covariate is truncated to
+\eqn{\mu \pm 3} sd, so that \eqn{X'\gamma} can be positive on its support; \eqn{X'\gamma} must be
+positive for every covariate value.
+
+Without \code{gamma}, it is assumed that error distribution is iid, so the calculation of variance of regression coefficients are based on Section 3.2.2 of Quantile Regression(2005).
  }
  \value{
  Object of class 'power.htest', a list of the arguments (including the computed one) augmented with 'method' and 'note' elements.
@@ -73,4 +86,6 @@ Silverman, B.W. (1986). Density Estimation for Statistics and Data Analysis. Lon
  xb = rqfun(mu = 0.47, dist = "bin", pos = 2, term = c('1'))
  power.rq.test(x = xb, power = 0.8, tau = 0.5, beta = c(0, 0.5), sd = 1)
  power.rq.test(x = xb, power = 0.8, tau = 0.5, beta = c(0, 0.5), sd = 1, rho = 0.3)
+ #Location-scale errors: the error scale is 1 if unexposed and 1.5 if exposed
+ power.rq.test(x = xb, power = 0.8, tau = 0.75, beta = c(0, 0.5), sd = 1, gamma = c(1, 0.5))
  }
