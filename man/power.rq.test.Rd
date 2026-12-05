@@ -23,7 +23,7 @@
    \item{sd}{Standard deviation or scale of error distribution.}
    \item{dist}{The distribution of error: "norm" (normal), "cauchy", "gamma" (a gamma error on the log scale), or a vector of residuals if the distribution is unknown and to be estimated.}
    \item{kernel.smooth}{The kernel used to smooth the residuals: "norm" (standard normal, the default), or B-spline kernels of increasing order "unif" (uniform on -1/2 to 1/2), "tri" (triangular), "quad" (quadratic) and "cubic".}
-   \item{bw}{The bandwidth used in kernel smoothing. Small bandwidth results in under-smoothing whereas large bandwidth causes over-smoothing. Default is NULL and bandwidth is estimated by normal distribution approximation or Silverman's (1986) rule of thumb by default.}
+   \item{bw}{The bandwidth used in kernel smoothing. Small bandwidth results in under-smoothing whereas large bandwidth causes over-smoothing. The default NULL uses Silverman's (1986) rule of thumb, \eqn{0.9\min(s, IQR/1.34)m^{-1/5}} for \eqn{m} residuals with standard deviation \eqn{s} (\code{\link[stats]{bw.nrd0}}), which is robust to heavy tails.}
    \item{alternative}{Choose either "one.sided" for one sided test or "two.sided" for two sided test.}
    \item{rho}{Correlation between the covariate of interest and other covariates that the
      analysis will adjust for but that are not in \code{x}; with several adjustment covariates,

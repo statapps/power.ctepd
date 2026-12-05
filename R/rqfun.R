@@ -312,9 +312,9 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
   m = 100
   pt = (1:m)/(m+1)
   s = sd(dist)
-  ## if bw is null, then a good choice is half of Q75-Q25
+  # default bandwidth: Silverman's (1986) rule, 0.9 min(sd, IQR/1.34) n^(-1/5)
   if(is.null(bw)) {
-    bw = 1.5*s*n^(-0.2)
+    bw = bw.nrd0(dist)
   }
   fplus=function(x) (x + abs(x))/2
   k0=function(x) dnorm(x)
