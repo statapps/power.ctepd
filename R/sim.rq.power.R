@@ -11,7 +11,7 @@
 ############################################################################################
 sim.rq.power = function(n, x, tau = 0.5, beta = 1, sd = 1, dist = "norm",
                         sig.level = 0.05, nsim = 1000, se = "iid",
-                        alternative = c("two.sided", "one.sided")) {
+                        alternative = c("two.sided", "one.sided"), gamma = NULL) {
   if (!requireNamespace("quantreg", quietly = TRUE))
     stop("sim.rq.power needs the 'quantreg' package; install it with install.packages('quantreg').")
   if (!inherits(x, "rqfun"))
@@ -20,6 +20,9 @@ sim.rq.power = function(n, x, tau = 0.5, beta = 1, sd = 1, dist = "norm",
   tside = switch(alternative, one.sided = 1, two.sided = 2)
   if (length(beta) != length(x$term) + 1)
     stop("beta must have length ", length(x$term) + 1, " (intercept and one per term).")
+
+  if (!is.null(gamma) && length(gamma) != length(x$term) + 1)
+    stop("gamma must have length ", length(x$term) + 1, " (intercept and one per term).")
 
   pos = x$pos
   df  = length(pos)
@@ -43,8 +46,25 @@ sim.rq.power = function(n, x, tau = 0.5, beta = 1, sd = 1, dist = "norm",
   reject = logical(nsim)
   est = matrix(NA_real_, nsim, df)
   for (r in seq_len(nsim)) {
-    X = .rqX(x, .rqXi(x, n))
-    y = drop(X %*% beta) + rerr(n)
+    xi = .rqXi(x, n)
+    if (!is.null(gamma) && x$dist == 'norm') {
+      # truncate a normal x to mu +/- 3 sd, as in power.rq.test
+      out = abs(xi - x$mu) > 3*x$sd
+      while (any(out)) {
+        xi[out] = .rqXi(x, sum(out))
+        out = abs(xi - x$mu) > 3*x$sd
+      }
+    }
+    X = .rqX(x, xi)
+    if (is.null(gamma)) {
+      y = drop(X %*% beta) + rerr(n)
+    } else {
+      # location-scale errors: Y = X'beta + (X'gamma) e, tau-th quantile of Y is X'beta
+      h = drop(X %*% gamma)
+      if (any(h <= 0))
+        stop("The scale X'gamma must be positive for every covariate value; change gamma.")
+      y = drop(X %*% beta) + h*rerr(n)
+    }
     # binary or discrete designs often give "nonunique solution" warnings
     fit = suppressWarnings(quantreg::rq(y ~ X - 1, tau = tau))
     sm = suppressWarnings(summary(fit, se = se, covariance = TRUE))
@@ -65,7 +85,9 @@ sim.rq.power = function(n, x, tau = 0.5, beta = 1, sd = 1, dist = "norm",
                  sig.level = sig.level, power = power,
                  power.se = sqrt(power*(1 - power)/nsim), nsim = nsim,
                  mean.estimate = colMeans(est), alternative = alternative,
-                 note = paste("Empirical power from", nsim, "simulated data sets; se =", se),
+                 note = paste0("Empirical power from ", nsim, " simulated data sets; se = ", se,
+                               if (!is.null(gamma)) paste0("; location-scale errors, gamma = (",
+                                                           paste(gamma, collapse = ", "), ")")),
                  method = "Simulated power for quantile regression"),
             class = "power.htest")
 }
