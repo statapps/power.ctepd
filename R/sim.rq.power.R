@@ -11,13 +11,17 @@
 ############################################################################################
 sim.rq.power = function(n, x, tau = 0.5, beta = 1, sd = 1, dist = "norm",
                         sig.level = 0.05, nsim = 1000, se = "iid",
-                        alternative = c("two.sided", "one.sided"), gamma = NULL) {
+                        alternative = c("two.sided", "one.sided"), gamma = NULL,
+                        rank.iid = is.null(gamma)) {
   if (!requireNamespace("quantreg", quietly = TRUE))
     stop("sim.rq.power needs the 'quantreg' package; install it with install.packages('quantreg').")
   if (!inherits(x, "rqfun"))
     stop("x must be an rqfun object.")
   alternative = match.arg(alternative)
   tside = switch(alternative, one.sided = 1, two.sided = 2)
+  rank = identical(se, "rank")
+  if (rank && tside == 1)
+    stop("The rank-score test is two-sided; use alternative = 'two.sided' with se = 'rank'.")
   if (length(beta) != length(x$term) + 1)
     stop("beta must have length ", length(x$term) + 1, " (intercept and one per term).")
 
@@ -67,9 +71,17 @@ sim.rq.power = function(n, x, tau = 0.5, beta = 1, sd = 1, dist = "norm",
     }
     # binary or discrete designs often give "nonunique solution" warnings
     fit = suppressWarnings(quantreg::rq(y ~ X - 1, tau = tau))
-    sm = suppressWarnings(summary(fit, se = se, covariance = TRUE))
     b = fit$coefficients[pos]
     est[r, ] = b
+    if (rank) {
+      # rank-score test of H0: beta[pos] = 0 (Gutenbrunner et al. 1993), as in
+      # anova.rq(test = "rank"); no estimate of the sparsity is needed
+      pv = suppressWarnings(quantreg::rq.test.rank(X[, -pos, drop = FALSE], X[, pos, drop = FALSE],
+                                                   y, tau = tau, score = "tau", iid = rank.iid)$pvalue)
+      reject[r] = pv < sig.level
+      next
+    }
+    sm = suppressWarnings(summary(fit, se = se, covariance = TRUE))
     if (df == 1) {
       tstat = b/sqrt(sm$cov[pos, pos])
       crit = qt(1 - sig.level/tside, n - p - 1)
@@ -85,7 +97,8 @@ sim.rq.power = function(n, x, tau = 0.5, beta = 1, sd = 1, dist = "norm",
                  sig.level = sig.level, power = power,
                  power.se = sqrt(power*(1 - power)/nsim), nsim = nsim,
                  mean.estimate = colMeans(est), alternative = alternative,
-                 note = paste0("Empirical power from ", nsim, " simulated data sets; se = ", se,
+                 note = paste0("Empirical power from ", nsim, " simulated data sets; ",
+                               if (rank) paste0("rank-score test (iid = ", rank.iid, ")") else paste0("se = ", se),
                                if (!is.null(gamma)) paste0("; location-scale errors, gamma = (",
                                                            paste(gamma, collapse = ", "), ")")),
                  method = "Simulated power for quantile regression"),
