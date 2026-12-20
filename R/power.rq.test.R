@@ -18,7 +18,8 @@
 
 power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
                          beta = 1, sd = 1, dist="norm",kernel.smooth="norm",bw=NULL,
-                         alternative = c("two.sided", "one.sided"), rho = 0, gamma = NULL){
+                         alternative = c("two.sided", "one.sided"), rho = 0, gamma = NULL,
+                         sparsity = c("kernel", "diffquot"), conf = NULL, B.boot = 1000){
   #
   #x        is data in vector or matrix form
   #sig.level    is Type I error and power is Type II error
@@ -29,6 +30,11 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
   # dist    is the distribution of error term: normal ('norm'), Cauchy ('cauchy'),
   #         log-gamma ('gamma'), or a vector of residuals for kernel smoothing
   #
+  # sparsity  for residuals: estimate s(tau) = 1/f(F^{-1}(tau)) by kernel smoothing
+  #           ("kernel") or by the difference quotient with the Hall-Sheather bandwidth
+  #           ("diffquot", as in quantreg's nid standard errors)
+  # conf      for residuals: if given (e.g. 0.8), plan with the bootstrap upper conf
+  #           limit of s(tau) from B.boot resamples of the residuals
   #Note that since we test the coefficient is 0 under null hypothesis, beta[pos] is also the
   #difference, delta in Section 1.3.3 of Sample Size Calculations in Clinical Research 2008
   if (sum(sapply(list(n, power), is.null)) != 1)
@@ -46,6 +52,9 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
     stop("rho must be a single number between -1 and 1.")
 
   alternative = match.arg(alternative)
+  sparsity = match.arg(sparsity)
+  if (!is.null(conf) && (!is.numeric(conf) || length(conf) != 1 || conf <= 0 || conf >= 1))
+    stop("conf must be a single number between 0 and 1.")
   tside = switch(alternative, one.sided = 1, two.sided = 2)
 
   NOTE = paste('Sample size based on ', x$method, 'method')
@@ -53,7 +62,8 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
   pos = x$pos
   b   = beta[pos]
   # gamma: location-scale errors with scale X'gamma (NULL = iid errors)
-  Vq  = .qrV(x, sd, tau, dist,kernel.smooth,bw,gamma=gamma)[pos, pos]/(1 - rho^2)
+  Vq  = .qrV(x, sd, tau, dist,kernel.smooth,bw,gamma=gamma,sparsity=sparsity,conf=conf,
+             B.boot=B.boot)[pos, pos]/(1 - rho^2)
   df  = length(pos)
 
   p   = length(x$term)   # number of covariate terms (excluding intercept)
@@ -83,6 +93,9 @@ power.rq.test = function(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
 
   if (!is.null(gamma)) NOTE = paste0(NOTE, '; location-scale errors, gamma = (',
                                      paste(gamma, collapse = ', '), ')')
+  if (is.numeric(dist) && length(dist) > 1)
+    NOTE = paste0(NOTE, '; sparsity from residuals (', sparsity,
+                  if (!is.null(conf)) paste0(', bootstrap upper ', conf, ' limit'), ')')
   if (rho != 0) NOTE = paste0(NOTE, '; adjusted for covariates with rho = ', rho)
   structure(list(n = n, beta = beta, pos = pos, sd = sd, sig.level = sig.level,
                  power = power, alternative = alternative, note = NOTE,

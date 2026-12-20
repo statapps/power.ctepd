@@ -224,7 +224,8 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
 ##########################################################################
 # Calculate the asymptotic variance matrix of quantile regression beta hat
 #
-.qrV=function(x, sd, tau, dist="norm",kernel.smooth="norm",bw,subint,gamma=NULL){
+.qrV=function(x, sd, tau, dist="norm",kernel.smooth="norm",bw,subint,gamma=NULL,
+              sparsity="kernel",conf=NULL,B.boot=1000){
   #
   # x       Covariate
   # s       sd of error distribution
@@ -275,8 +276,7 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
   else stop("dist must be 'norm', 'cauchy', 'gamma' or a numeric vector of residuals.")
   }
   else if(is.numeric(dist)==TRUE){
-      df2=.kerneldens(dist,tau,kernel.smooth,bw)$ftau
-      df2=df2^2
+      df2=1/.sparsity(dist,tau,sparsity,kernel.smooth,bw,conf,B.boot)^2
   }
   Var = tau*(1-tau)/df2*Q
   return(Var)
@@ -305,6 +305,32 @@ plot.rqfun = function(x, beta=NULL, B = 100, ...) {
   D1 = t(X) %*% (X*(w/h))
   dimnames(D0) = dimnames(D1) = list(colnames(X), colnames(X))
   list(D0 = D0, D1 = D1)
+}
+
+##########Sparsity s(tau) = 1/f(F^{-1}(tau)) estimated from residuals#####################
+# method "kernel": 1/f-hat from kernel smoothing (.kerneldens);
+# method "diffquot": difference quotient {Q(tau + h) - Q(tau - h)}/(2h) of the sample
+#   quantiles with the Hall-Sheather (1988) bandwidth h, as in quantreg's nid standard errors.
+# conf: if given, the bootstrap upper conf limit of s(tau) over B resamples of the residuals.
+.sparsity = function(e, tau, method = "kernel", kernel.smooth = "norm", bw = NULL,
+                     conf = NULL, B = 1000) {
+  est = function(e) {
+    if (method == "kernel") return(1/.kerneldens(e, tau, kernel.smooth, bw)$ftau)
+    r = length(e)
+    h = .hsbw(tau, r)
+    h = min(h, tau - 0.5/r, 1 - tau - 0.5/r)    # keep tau +/- h inside the data
+    q = quantile(e, c(tau - h, tau + h), names = FALSE)
+    (q[2] - q[1])/(2*h)
+  }
+  s = est(e)
+  if (!is.null(conf)) s = quantile(replicate(B, est(sample(e, replace = TRUE))), conf, names = FALSE)
+  s
+}
+# Hall-Sheather bandwidth for the sparsity at tau from r observations (alpha = 0.05),
+# as in quantreg::bandwidth.rq(hs = TRUE)
+.hsbw = function(tau, r, alpha = 0.05) {
+  x0 = qnorm(tau)
+  r^(-1/3)*qnorm(1 - alpha/2)^(2/3)*((1.5*dnorm(x0)^2)/(2*x0^2 + 1))^(1/3)
 }
 
 .kerneldens<-function(dist, tau, kernel.smooth="norm", bw=NULL){

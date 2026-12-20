@@ -11,7 +11,8 @@
 \usage{
      power.rq.test(n=NULL, x=NULL, sig.level=0.05,power=NULL, tau = 0.5,
                      beta=1, sd=1, dist="norm", kernel.smooth="norm", bw=NULL,
-                     alternative = c("two.sided", "one.sided"), rho = 0, gamma = NULL)
+                     alternative = c("two.sided", "one.sided"), rho = 0, gamma = NULL,
+                     sparsity = c("kernel", "diffquot"), conf = NULL, B.boot = 1000)
 }
 \arguments{
    \item{n}{Given sample size to compute power.}
@@ -33,7 +34,19 @@
    \item{gamma}{Coefficients of the scale function for location-scale errors,
      \eqn{Y = X'\beta + (X'\gamma)\epsilon}, one for the intercept and one for each term of
      \code{x}. The error \eqn{\epsilon} has the distribution given by \code{dist} and \code{sd}.
-     The default \code{NULL} means iid errors.}
+     The default \code{NULL} means iid errors. To make \code{sd} the error scale at the
+     covariate mean \eqn{\mu}, use \code{gamma = c(1 - g1*mu, g1)}.}
+   \item{sparsity}{How the sparsity \eqn{s(\tau) = 1/f\{F^{-1}(\tau)\}} is estimated when
+     \code{dist} is a vector of residuals: \code{"kernel"} (the default) uses kernel smoothing
+     with \code{kernel.smooth} and \code{bw}; \code{"diffquot"} uses the difference quotient
+     \eqn{\{\hat Q(\tau+h)-\hat Q(\tau-h)\}/(2h)} of the sample quantiles with the
+     Hall-Sheather (1988) bandwidth \eqn{h}, as in the \code{"nid"} standard errors of
+     \pkg{quantreg}.}
+   \item{conf}{When \code{dist} is a vector of residuals: if given, for example
+     \code{conf = 0.8}, the sample size is based on the bootstrap upper \code{conf} confidence
+     limit of the sparsity, a conservative choice for a small pilot study. The default
+     \code{NULL} uses the point estimate.}
+   \item{B.boot}{Number of bootstrap resamples of the residuals when \code{conf} is given.}
  }
 \details{
 The name \code{power.rq.test} follows the function \code{\link[quantreg]{rq}} for quantile
@@ -74,6 +87,8 @@ Without \code{gamma}, it is assumed that error distribution is iid, so the calcu
  }
  \references{
  Roger Koenker. (2005)Quantile Regression. Cambridge University Press.
+Hall, P. and Sheather, S.J. (1988). On the distribution of a studentized quantile. Journal of the Royal Statistical Society, Series B, 50, 381-391.
+
 Silverman, B.W. (1986). Density Estimation for Statistics and Data Analysis. London: Chapman & Hall/CRC.
  }
  \examples{
@@ -88,4 +103,8 @@ Silverman, B.W. (1986). Density Estimation for Statistics and Data Analysis. Lon
  power.rq.test(x = xb, power = 0.8, tau = 0.5, beta = c(0, 0.5), sd = 1, rho = 0.3)
  #Location-scale errors: the error scale is 1 if unexposed and 1.5 if exposed
  power.rq.test(x = xb, power = 0.8, tau = 0.75, beta = c(0, 0.5), sd = 1, gamma = c(1, 0.5))
+ #Sparsity from 100 pilot residuals: difference quotient, and a bootstrap upper 80\% limit
+ e = rnorm(100)
+ power.rq.test(x = xb, power = 0.8, tau = 0.5, beta = c(0, 0.5), dist = e, sparsity = "diffquot")
+ power.rq.test(x = xb, power = 0.8, tau = 0.5, beta = c(0, 0.5), dist = e, conf = 0.8, B.boot = 10)
  }
