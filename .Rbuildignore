@@ -7,3 +7,7 @@
 ^CRAN-SUBMISSION$
 ^\.github$
 ^README\.Rmd$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^paper$

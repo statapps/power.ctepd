@@ -1,0 +1,55 @@
+url: https://statapps.github.io/power.ctepd/
+
+template:
+  bootstrap: 5
+
+home:
+  title: "power.ctepd: Power and Sample Size for Clinical Trials and Epidemiology"
+  links:
+  - text: Online quantile regression calculator (Shiny)
+    href: https://statapps-qreg-samplesize.share.connect.posit.cloud/
+  - text: "Paper: power and sample size for quantile regression (PDF)"
+    href: https://github.com/statapps/power.ctepd/blob/master/paper/Gong26_submitted.pdf
+
+navbar:
+  structure:
+    left: [intro, reference, shiny, paper, news]
+  components:
+    shiny:
+      text: Shiny calculator
+      href: https://statapps-qreg-samplesize.share.connect.posit.cloud/
+    paper:
+      text: Paper
+      href: https://github.com/statapps/power.ctepd/blob/master/paper/Gong26_submitted.pdf
+
+reference:
+- title: Package overview
+  contents:
+  - power.ctepd-package
+- title: Survival endpoints
+  desc: One- and two-sample tests for survival data.
+  contents:
+  - power.surv.test
+  - power.2surv.test
+- title: Group sequential trials
+  desc: Conditional power at an interim analysis.
+  contents:
+  - conditional.power
+- title: Randomized phase II trials
+  contents:
+  - n.pick.winner
+- title: Genetic association and multiple testing
+  contents:
+  - power.pga.snp
+  - power.fdr.tt
+- title: Quantile regression
+  desc: Sample size and power for testing quantile regression coefficients.
+  contents:
+  - rqfun
+  - power.rq.test
+  - sim.rq.power
+  - run.rq.app
+- title: Standardized mortality ratio
+  contents:
+  - smr.ca
+  - survexp.ca

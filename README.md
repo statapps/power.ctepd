@@ -19,6 +19,20 @@ alled in your R. Invoke R and then type
 
   install_github("statapps/power.ctepd")
 
+## Online calculator
+
+Sample size and power for quantile regression can also be computed without
+installing R, using the Shiny calculator at
+https://statapps-qreg-samplesize.share.connect.posit.cloud/
+(the same app is started locally by `run.rq.app()`).
+
+## Paper
+
+The methods for quantile regression are described in
+
+Gong, Z. and Chen, B. E. (2026). Power and sample size for quantile regression with homoscedastic and location–scale errors.
+Submitted. [PDF](https://github.com/statapps/power.ctepd/blob/master/paper/Gong26_submitted.pdf)
+
 
 Version history,
 

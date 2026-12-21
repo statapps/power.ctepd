@@ -9,6 +9,8 @@
   familiar with R can define the covariate (as in \code{\link{rqfun}}), the quantile,
   the effect sizes and the error distribution, or upload residuals from a pilot study,
   and see the sample size or power update as the inputs change.
+  An online version of the app is available at
+  \url{https://statapps-qreg-samplesize.share.connect.posit.cloud/}.
 }
 \usage{
   run.rq.app(...)
