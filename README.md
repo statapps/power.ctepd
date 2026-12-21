@@ -5,19 +5,18 @@
 "power.ctepd" is a R package for power and sample size calculations.
 Please use the following steps to install 'power.ctepd' package:
 
-1. First, you need to install the 'devtools' package. You can skip this step if you have '
-devtools' inst
-alled in your R. Invoke R and then type
+1. First, install the 'remotes' package. You can skip this step if you have
+   'remotes' installed in your R. Invoke R and then type
 
-  install.packages("devtools")
+   ```r
+   install.packages("remotes")
+   ```
 
-2. Load the devtools package.
+2. Install the "power.ctepd" package with the R command
 
-  library(devtools)
-
-3. Install "power.ctepd" package with R command
-
-  install_github("statapps/power.ctepd")
+   ```r
+   remotes::install_github("statapps/power.ctepd")
+   ```
 
 ## Online calculator
 

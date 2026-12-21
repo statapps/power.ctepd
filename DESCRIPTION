@@ -18,5 +18,7 @@ Description: Tools to calculate power and sample size for clinical trials and
     rate, and quantile regression. Also computes standardized mortality ratios
     using Canadian life tables.
 License: GPL (>=2)
+URL: https://statapps.github.io/power.ctepd/, https://github.com/statapps/power.ctepd
+BugReports: https://github.com/statapps/power.ctepd/issues
 LazyLoad: yes
 LazyData: true
