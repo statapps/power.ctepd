@@ -38,6 +38,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/statapps/power.ctepd/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -53,17 +54,17 @@
 </h2>
 <p>“power.ctepd” is a R package for power and sample size calculations. Please use the following steps to install ‘power.ctepd’ package:</p>
 <ol style="list-style-type: decimal">
-<li>First, you need to install the ‘devtools’ package. You can skip this step if you have ’ devtools’ inst alled in your R. Invoke R and then type</li>
+<li>
+<p>First, install the ‘remotes’ package. You can skip this step if you have ‘remotes’ installed in your R. Invoke R and then type</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span></code></pre></div>
+</li>
+<li>
+<p>Install the “power.ctepd” package with the R command</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"statapps/power.ctepd"</span><span class="op">)</span></span></code></pre></div>
+</li>
 </ol>
-<p>install.packages(“devtools”)</p>
-<ol start="2" style="list-style-type: decimal">
-<li>Load the devtools package.</li>
-</ol>
-<p>library(devtools)</p>
-<ol start="3" style="list-style-type: decimal">
-<li>Install “power.ctepd” package with R command</li>
-</ol>
-<p>install_github(“statapps/power.ctepd”)</p>
 </div>
 <div class="section level2">
 <h2 id="online-calculator">Online calculator<a class="anchor" aria-label="anchor" href="#online-calculator"></a>
@@ -89,6 +90,8 @@
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
+<li><a href="https://github.com/statapps/power.ctepd/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/statapps/power.ctepd/issues" class="external-link">Report a bug</a></li>
 <li><a href="https://statapps-qreg-samplesize.share.connect.posit.cloud/" class="external-link">Online quantile regression calculator (Shiny)</a></li>
 <li><a href="https://github.com/statapps/power.ctepd/blob/master/paper/Gong26_submitted.pdf" class="external-link">Paper: power and sample size for quantile regression (PDF)</a></li>
 </ul>

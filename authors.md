@@ -9,6 +9,9 @@
 
 ## Citation
 
+Source:
+[`inst/CITATION`](https://github.com/statapps/power.ctepd/blob/master/inst/CITATION)
+
 Chen B (2016). *A Package for Power and Sample size in Clinical Trials
 and Epidemiology*. R package version 0.11,
 <https://CRAN.R-project.org/package=power.ctepd>.
