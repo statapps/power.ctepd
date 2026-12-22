@@ -187,6 +187,11 @@ estimated power is desired, actual sample size n should be given.
 
 ## References
 
+Gong, Z. and Chen, B. E. (2026). Power and sample size for quantile
+regression with homoscedastic and location-scale errors.
+arXiv:2612.33825.
+[doi:10.48550/arXiv.2612.33825](https://doi.org/10.48550/arXiv.2612.33825)
+
 Roger Koenker. (2005)Quantile Regression. Cambridge University Press.
 Hall, P. and Sheather, S.J. (1988). On the distribution of a studentized
 quantile. Journal of the Royal Statistical Society, Series B, 50,

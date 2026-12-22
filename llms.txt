@@ -33,7 +33,8 @@ app is started locally by
 The methods for quantile regression are described in
 
 Gong, Z. and Chen, B. E. (2026). Power and sample size for quantile
-regression with homoscedastic and location–scale errors. Submitted.
+regression with homoscedastic and location–scale errors.
+arXiv:2612.33825. [arXiv](https://arxiv.org/abs/2612.33825) \|
 [PDF](https://github.com/statapps/power.ctepd/blob/master/paper/Gong26_submitted.pdf)
 
 Version history,

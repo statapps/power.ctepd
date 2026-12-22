@@ -24,6 +24,20 @@ and Epidemiology*. R package version 0.11,
       url = {https://CRAN.R-project.org/package=power.ctepd},
     }
 
+Gong Z, Chen B (2026). “Power and sample size for quantile regression
+with homoscedastic and location-scale errors.”
+[doi:10.48550/arXiv.2612.33825](https://doi.org/10.48550/arXiv.2612.33825).
+arXiv:2612.33825, <https://arxiv.org/abs/2612.33825>.
+
+    @Misc{GongChen2026,
+      title = {Power and sample size for quantile regression with homoscedastic and location-scale errors},
+      author = {Zhenxian Gong and Bingshu E. Chen},
+      year = {2026},
+      note = {arXiv:2612.33825},
+      doi = {10.48550/arXiv.2612.33825},
+      url = {https://arxiv.org/abs/2612.33825},
+    }
+
 Gong Z (2016). *Estimation of Sample Size and Power for Quantile
 Regression*. Master's project report, Queen's University, Kingston,
 Ontario, Canada.
