@@ -71,6 +71,8 @@ Package \pkg{quantreg} must be installed.
   \item{alternative}{One- or two-sided test}
 }
 \references{
+Gong, Z. and Chen, B. E. (2026). Power and sample size for quantile regression with homoscedastic and location-scale errors. arXiv:2612.33825. \doi{10.48550/arXiv.2612.33825}
+
 Gutenbrunner, C., Jureckova, J., Koenker, R. and Portnoy, S. (1993). Tests of linear
 hypotheses based on regression rank scores. Journal of Nonparametric Statistics, 2, 307--331.
 

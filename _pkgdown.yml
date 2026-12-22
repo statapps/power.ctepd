@@ -8,8 +8,8 @@ home:
   links:
   - text: Online quantile regression calculator (Shiny)
     href: https://statapps-qreg-samplesize.share.connect.posit.cloud/
-  - text: "Paper: power and sample size for quantile regression (PDF)"
-    href: https://github.com/statapps/power.ctepd/blob/master/paper/Gong26_submitted.pdf
+  - text: "Paper: power and sample size for quantile regression (arXiv)"
+    href: https://arxiv.org/abs/2612.33825
 
 navbar:
   structure:
@@ -20,7 +20,7 @@ navbar:
       href: https://statapps-qreg-samplesize.share.connect.posit.cloud/
     paper:
       text: Paper
-      href: https://github.com/statapps/power.ctepd/blob/master/paper/Gong26_submitted.pdf
+      href: https://arxiv.org/abs/2612.33825
 
 reference:
 - title: Package overview

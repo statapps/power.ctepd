@@ -14,6 +14,16 @@ bibentry(bibtype="Manual",
 	 key= "power.ctepd"
 	 )
 
+bibentry(bibtype = "Misc",
+         title = "Power and sample size for quantile regression with homoscedastic and location-scale errors",
+         author = c(person(c("Zhenxian"), "Gong"), person(c("Bingshu E."), "Chen")),
+         year = "2026",
+         note = "arXiv:2612.33825",
+         doi = "10.48550/arXiv.2612.33825",
+         url = "https://arxiv.org/abs/2612.33825",
+         key = "GongChen2026"
+	 )
+
 bibentry(bibtype = "MastersThesis",
          title = "Estimation of Sample Size and Power for Quantile Regression",
          author = person(c("Zhenxian"), "Gong"),

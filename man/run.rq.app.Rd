@@ -30,6 +30,8 @@ with one column of numbers. Package \pkg{shiny} must be installed.
   Called for its side effect of running the app; returns when the app is closed.
 }
 \references{
+Gong, Z. and Chen, B. E. (2026). Power and sample size for quantile regression with homoscedastic and location-scale errors. arXiv:2612.33825. \doi{10.48550/arXiv.2612.33825}
+
 Gong, Z. (2016). Estimation of Sample Size and Power for Quantile Regression.
 Master's report, Queen's University.
 }
