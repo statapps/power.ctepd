@@ -3,6 +3,9 @@
 ## Power and sample size for clinical trials and epidemiology
 
 “power.ctepd” is a R package for power and sample size calculations.
+Documentation and examples are on the package website:
+<https://statapps.github.io/power.ctepd/>
+
 Please use the following steps to install ‘power.ctepd’ package:
 
 1.  First, install the ‘remotes’ package. You can skip this step if you
